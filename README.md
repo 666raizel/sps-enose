@@ -1,8 +1,8 @@
 # Pengolahan Sinyal Electronic Nose (`sps-enose`) — Implementasi Python & Rust pada 8 Dataset Publik
 
-**Penulis (Tugas Individu):** Muhammad Mihrojul Huda (NRP. `2042251068`)  
+**Penulis:** Muhammad Mihrojul Huda (NRP. `2042251068`)  
 **Program Studi:** Teknologi Rekayasa Instrumentasi, Departemen Teknik Instrumentasi, Fakultas Vokasi, Institut Teknologi Sepuluh Nopember (ITS), Surabaya — 2026  
-**Mata Kuliah:** Sistem Pengolahan Sinyal Lanjut
+**Mata Kuliah:** Sistem Pengolahan Sinyal
 
 ---
 
