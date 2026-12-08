@@ -12,7 +12,7 @@ Menjalankan secara berurutan:
      (`scripts/make_figures.py`) -> report/figures/
   8. Ekspor data Gnuplot (`scripts/export_gnuplot_data.py`) + render seluruh
      skrip Gnuplot (`gnuplot gnuplot/run_all.gp`) -> results/gnuplot_figures/
-  9. Kompilasi laporan LaTeX (`report/main.tex` -> `report/main.pdf`) via
+  9. Kompilasi laporan LaTeX (`report/Laporan_SPS_ENose_Muhammad_Mihrojul_Huda_2042251068.tex` -> `report/Laporan_SPS_ENose_Muhammad_Mihrojul_Huda_2042251068.pdf`) via
      `tools/tectonic/tectonic.exe` + verifikasi otomatis nol `??` di seluruh halaman PDF.
 """
 from __future__ import annotations
@@ -95,8 +95,8 @@ def verify_gnuplot_outputs() -> None:
 
 
 def compile_and_verify_latex() -> None:
-    tex = ROOT / "report" / "main.tex"
-    pdf = ROOT / "report" / "main.pdf"
+    tex = ROOT / "report" / "Laporan_SPS_ENose_Muhammad_Mihrojul_Huda_2042251068.tex"
+    pdf = ROOT / "report" / "Laporan_SPS_ENose_Muhammad_Mihrojul_Huda_2042251068.pdf"
     if not tex.exists():
         raise FileNotFoundError(f"Berkas LaTeX tidak ditemukan: {tex}")
 

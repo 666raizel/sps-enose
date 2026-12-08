@@ -6,6 +6,19 @@
 
 ---
 
+## Peta Cepat Artefak Tugas
+
+| Artefak | Tautan Langsung | Keterangan |
+| :--- | :--- | :--- |
+| **Laporan PDF** | [`report/Laporan_SPS_ENose_Muhammad_Mihrojul_Huda_2042251068.pdf`](report/Laporan_SPS_ENose_Muhammad_Mihrojul_Huda_2042251068.pdf) | Laporan lengkap terkompilasi (terverifikasi nol referensi `??`) |
+| **Script LaTeX** | [`report/Laporan_SPS_ENose_Muhammad_Mihrojul_Huda_2042251068.tex`](report/Laporan_SPS_ENose_Muhammad_Mihrojul_Huda_2042251068.tex) | Kode sumber LaTeX laporan utama + figur di [`report/figures/`](report/figures/) |
+| **Script & Hasil Gnuplot** | [`gnuplot/`](gnuplot/) ([`run_all.gp`](gnuplot/run_all.gp)) · [`results/gnuplot_figures/`](results/gnuplot_figures/) | 9 skrip Gnuplot mandiri (`01`–`09`), gaya [`common.gp`](gnuplot/common.gp), & 9 grafik PNG |
+| **GUI Qt (E-Nose Signal Lab)** | [`python/gui/app.py`](python/gui/app.py) · [`qml/`](qml/) ([`Main.qml`](qml/Main.qml), [`Plot.qml`](qml/Plot.qml)) | Aplikasi PySide6 + Qt Quick/QML (`com.its.enose 1.0`, mode interaktif & headless) |
+| **Kode Inti Python & Rust** | [`python/enose_sps/`](python/enose_sps/) · [`rust/enose-dsp/src/`](rust/enose-dsp/src/) · [`python/tests/test_dsp.py`](python/tests/test_dsp.py) | Pustaka DSP Python/NumPy & Rust murni (+ PyO3 & CLI) beserta 87 kasus uji |
+| **Reproduksi Penuh (1 Perintah)** | [`scripts/reproduce_all.py`](scripts/reproduce_all.py) | Otomatisasi `cargo test`, `pytest`, analisis 8 dataset, figur, Gnuplot, & kompilasi PDF |
+
+---
+
 ## Ringkasan Proyek
 
 Repositori ini mengimplementasikan pustaka pengolahan sinyal digital (*Digital Signal Processing* / DSP) khusus *electronic nose* (e-nose) dari definisi matematisnya secara sejajar di **Python/NumPy** (`enose_sps.dsp`, tanpa memanggil `np.convolve`, `np.fft`, maupun SciPy) dan **Rust murni** (`rust/enose-dsp`, tanpa *crate* numerik eksternal), dijembatani melalui ekstensi **PyO3** (`enose_dsp`), biner CLI (`enose-cli`), aplikasi antarmuka grafis **E-Nose Signal Lab** (**PySide6 + Qt Quick/QML**, kontrak modul `com.its.enose 1.0`), paket skrip visualisasi mandiri **Gnuplot 6.0**, serta audit dan analisis komprehensif pada **8 dataset e-nose publik**:
@@ -53,8 +66,8 @@ sps-enose/
 │   ├── gnuplot_data/       # Berkas .dat berheader '#' untuk Gnuplot
 │   └── gnuplot_figures/    # 9 grafik PNG hasil render gnuplot/run_all.gp
 ├── report/
-│   ├── main.tex            # Kode sumber laporan LaTeX Tugas Individu
-│   ├── main.pdf            # Dokumen PDF terkompilasi (terverifikasi nol '??')
+│   ├── Laporan_SPS_ENose_Muhammad_Mihrojul_Huda_2042251068.tex  # Kode sumber laporan LaTeX
+│   ├── Laporan_SPS_ENose_Muhammad_Mihrojul_Huda_2042251068.pdf  # Dokumen PDF terkompilasi (terverifikasi nol '??')
 │   └── figures/            # 14 figur laporan + logo ITS
 ├── tools/
 │   └── tectonic/           # Compiler LaTeX mandiri (tectonic.exe)
@@ -124,10 +137,10 @@ Seluruh 9 grafik PNG akan terbentuk di `results/gnuplot_figures/`.
   .\.venv\Scripts\python.exe python/gui/app.py sample_data/calibration__jiaozhun_20211210-anqi-50ppm-1.csv --engine rust --channel G01 --filter butter_lowpass --cutoff 0.10 --order 4 --zero-phase --window hann
   ```
 
-### 5. Kompilasi Laporan LaTeX (`report/main.tex` -> `report/main.pdf`)
+### 5. Kompilasi Laporan LaTeX (`report/Laporan_SPS_ENose_Muhammad_Mihrojul_Huda_2042251068.tex` -> `.pdf`)
 ```powershell
 Push-Location report
-..\tools\tectonic\tectonic.exe -X compile main.tex
+..\tools\tectonic\tectonic.exe -X compile Laporan_SPS_ENose_Muhammad_Mihrojul_Huda_2042251068.tex
 Pop-Location
 ```
 
@@ -135,7 +148,7 @@ Pop-Location
 
 ## Reproduksi Penuh Satu Perintah
 
-Untuk menjalankan seluruh tahapan di atas secara berurutan (mulai dari `cargo test --release`, `pytest` dengan log ke `results/pytest_individu.log`, benchmark, ekspor CSV terpadu, analisis 8 dataset, pembuatan figur + tangkapan layar GUI headless, ekspor & render Gnuplot, kompilasi `report/main.pdf`, hingga verifikasi otomatis nol referensi `??` pada seluruh halaman PDF):
+Untuk menjalankan seluruh tahapan di atas secara berurutan (mulai dari `cargo test --release`, `pytest` dengan log ke `results/pytest_individu.log`, benchmark, ekspor CSV terpadu, analisis 8 dataset, pembuatan figur + tangkapan layar GUI headless, ekspor & render Gnuplot, kompilasi `report/Laporan_SPS_ENose_Muhammad_Mihrojul_Huda_2042251068.pdf`, hingga verifikasi otomatis nol referensi `??` pada seluruh halaman PDF):
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/reproduce_all.py
