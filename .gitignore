@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+rust/target/
+rust/enose-dsp/target/
+raw_data/
+refs/
+tools/
+SPEC.md.txt
+SPEC_INDIVIDU_UPDATE.md
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.fls
+report/*.fdb_latexmk

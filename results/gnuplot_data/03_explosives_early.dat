@@ -1,0 +1,9 @@
+# Kurva keputusan dini k-NN 5-fold CV (T = 30..300 s) tanpa vs dengan kompensasi dinamik tau=6 s
+# horizon_s	raw_knn_acc	raw_knn_std	dyncomp_knn_acc	dyncomp_knn_std
+30	53.33	3.05	49.05	2.43
+60	52.38	3.84	54.05	2.21
+90	52.62	3.05	54.05	4.62
+120	53.33	4.42	53.81	4.84
+180	55.71	5.55	56.67	2.21
+240	55.24	4.8	57.38	2.76
+300	56.43	1.93	56.67	5.03

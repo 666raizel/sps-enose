@@ -1,0 +1,12 @@
+# Ringkasan median vs maksimum selisih timestamp dt (detik) kanal MQ135 lintas 10 komoditas
+# idx	commodity	dt_obj_median_s	dt_obj_max_s	n_rows
+1	Apple	68	1032139	1230
+2	Banana	65	175607	1068
+3	Mango	68	180259	586
+4	Orange	68	1224468	1330
+5	Strawberry	65	97777	131
+6	Bellpepper	69	132655	221
+7	Carrot	69	107438	596
+8	Cucumber	69	142058	123
+9	Potato	69	959882	251
+10	Tomato	69	172484	175

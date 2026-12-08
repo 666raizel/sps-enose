@@ -1,0 +1,9 @@
+dataset,recordings,channels,median_N,axis_sampling,audit_status
+1. Beef cuts,12,11,2220,Ts = 60 s (1/60 Hz),Seragam; dilarang gabung lembar untuk FFT; wajib Leave-One-Cut-Out
+2. Pork adulteration,420,8 MQ (+2 env),60,Ts = 2 s (0.5 Hz),Kuantisasi ADC kasar; S010 & S090 panjang 120 baris (lainnya 60)
+3. NH3/H2 mixture,35,10,1501,Indeks tersimpan (tanpa Ts),"34 duplikat & (180,2) dipertahankan; DFT dalam cycles/sample; regresi LOO"
+4. Mixed explosives,420,6 MOX (ch0 suhu dibuang),300,Ts = 1 s (1 Hz),Transien cepat; filter kausal geser t_peak -> wajib filtfilt
+5. Polymer vapour array,1 (47 siklus),56,3800,Ts = 30 s (1/30 Hz),Aliran 31.67 jam (80 sampel/siklus); turunan SG + matched filter + STFT
+6. Staircase thermal OB,99,30,15,Tegangan 2.6-5.4 V (dV=0.2 V),Bukan deret waktu; profil 15 tegangan pemanas; Stratified 9-fold
+7. Calibration chemicals,419,39 gas (+7 env),1454,Ts = 1 s (1 Hz),6 berkas >1% saturasi (-5000) dikeluarkan; S&H ~14-25%; drift berat antar-batch
+8. Fruit/Vegetable quality,40 CSV (18174 baris),3 MOS + 6 NIR (ch1-6),Irregular,Timestamp UTC tak seragam,Dilarang FFT global & interpolasi lintas objek; fusi per objek GroupKFold

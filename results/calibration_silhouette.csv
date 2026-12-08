@@ -1,0 +1,15 @@
+chemical,n_batch1,n_batch2,silhouette_interbatch
+ethanol,14,14,0.1022
+tetrahydrofuran,15,14,0.1202
+ammonia,15,14,0.2379
+isopropanol,15,15,0.2464
+n_hexane,15,15,0.2569
+benzene,15,15,0.3522
+acetic_acid,15,15,0.3555
+acetone,15,15,0.3606
+acetaldehyde,15,14,0.3842
+toluene,15,15,0.3945
+n_butylamine,15,15,0.4147
+formaldehyde,15,15,0.4414
+ethyl_acetate,13,15,0.4614
+tetrachloroethylene,15,15,0.5034

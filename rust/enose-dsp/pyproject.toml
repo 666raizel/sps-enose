@@ -1,0 +1,14 @@
+[build-system]
+requires = ["maturin>=1.5,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "enose-dsp"
+version = "0.1.0"
+description = "Binding PyO3 untuk pustaka DSP e-nose (Rust murni)"
+requires-python = ">=3.9"
+
+[tool.maturin]
+features = ["python"]
+module-name = "enose_dsp"
+bindings = "pyo3"

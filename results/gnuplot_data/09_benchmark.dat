@@ -1,0 +1,10 @@
+# Perbandingan waktu komputasi rata-rata (mikrodetik) Python/NumPy vs Rust (PyO3) vs Rust Native CLI
+# Diambil langsung dari results/benchmark.csv (N=4096, kecuali DFT langsung N=512).
+# idx	op_label	n	python_us	rust_pyo3_us	rust_native_us	speedup_pyo3	speedup_native
+1	Convolve_MA(101)	4096	417.503	132.882	108.248	3.14	3.86
+2	FFT_Radix2	4096	657.317	136.623	89.832	4.81	7.32
+3	DFT_Direct(512)	512	15103.533	429.54	399.125	35.16	37.84
+4	lfilter_Butter4	4096	2947.137	29.809	44.317	98.87	66.5
+5	filtfilt_Butter4	4096	5127.443	54.295	115.17	94.44	44.52
+6	Median(k=9)	4096	212.953	355.344	451.757	0.6	0.47
+7	Hampel(k=9)	4096	2185.01	1601.34	1516.47	1.36	1.44

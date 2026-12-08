@@ -1,0 +1,9 @@
+experiment,model,acc_mean,acc_std,macro_f1
+Batch1_Raw_5fold,KNN,84.51,7.32,84.75
+Batch1_Raw_5fold,LDA,98.54,1.95,98.44
+Batch1_Hampel+SG_5fold,KNN,85.96,6.74,86.75
+Batch1_Hampel+SG_5fold,LDA,99.51,0.98,99.51
+CrossBatch_B1_to_B2_uncorrected,KNN,53.4,0.0,48.6
+CrossBatch_B1_to_B2_uncorrected,LDA,39.81,0.0,36.15
+CrossBatch_DriftComp_LowestDriftRef(ethanol),LDA,34.9,0.0,30.32
+CrossBatch_DriftComp_HighestDriftRef(tetrachloroethylene),LDA,24.08,0.0,19.32

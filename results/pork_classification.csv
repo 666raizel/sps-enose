@@ -1,0 +1,11 @@
+variant,model,acc_mean,acc_std,macro_f1
+Raw_full (60/120 rows),KNN,83.1,1.58,83.0
+Raw_full (60/120 rows),LDA,88.1,1.51,87.88
+"SavGol(11,2)_full (60/120 rows)",KNN,84.05,1.61,84.05
+"SavGol(11,2)_full (60/120 rows)",LDA,87.14,1.17,86.86
+"SavGol(11,2)_equalized60 (Strat5)",KNN,82.62,1.78,82.57
+"SavGol(11,2)_equalized60 (Strat5)",LDA,87.86,1.39,87.61
+"SavGol(11,2)_equalized60 (RepBlock5)",KNN,71.56,6.31,68.26
+"SavGol(11,2)_equalized60 (RepBlock5)",LDA,81.1,9.1,78.97
+DFT_12bin_equalized60 (Strat5),KNN,56.9,6.0,55.37
+DFT_12bin_equalized60 (Strat5),LDA,59.05,2.08,57.93

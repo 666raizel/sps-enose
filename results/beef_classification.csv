@@ -1,0 +1,5 @@
+scheme,model,acc_mean,acc_std,macro_f1
+Stratified-5fold (leaky),KNN,98.33,0.59,97.38
+Stratified-5fold (leaky),LDA,78.98,0.98,62.04
+Leave-One-Cut-Out (valid),KNN,64.88,18.94,49.75
+Leave-One-Cut-Out (valid),LDA,75.62,7.6,54.52

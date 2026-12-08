@@ -1,0 +1,10 @@
+modality,model,acc_mean,acc_std,macro_f1
+Gas_only (3 MOS),KNN,79.63,3.26,71.01
+Gas_only (3 MOS),LDA,72.95,5.41,47.95
+Gas_only (3 MOS),RF,80.41,3.43,71.0
+NIR_only (6 ch AS7263),KNN,84.8,2.86,79.09
+NIR_only (6 ch AS7263),LDA,75.65,5.8,60.08
+NIR_only (6 ch AS7263),RF,86.35,4.01,81.26
+Fused_Gas+NIR (12 feat),KNN,86.73,1.94,80.96
+Fused_Gas+NIR (12 feat),LDA,83.38,3.46,76.03
+Fused_Gas+NIR (12 feat),RF,88.28,4.29,84.68

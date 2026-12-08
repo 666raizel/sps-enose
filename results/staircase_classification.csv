@@ -1,0 +1,9 @@
+representation,model,acc_mean,acc_std,macro_f1
+Raw_450D (voltage profile),KNN,91.92,5.15,89.23
+Raw_450D (voltage profile),LDA,100.0,0.0,100.0
+"SavGol_dR_dV_450D (w=5,p=2)",KNN,98.99,2.86,98.65
+"SavGol_dR_dV_450D (w=5,p=2)",LDA,100.0,0.0,100.0
+Voltage_DFT_240D (8 bins/ch),KNN,90.91,8.57,88.05
+Voltage_DFT_240D (8 bins/ch),LDA,98.99,2.86,98.65
+Combined_Raw+dR_dV_900D,KNN,97.98,3.78,97.31
+Combined_Raw+dR_dV_900D,LDA,100.0,0.0,100.0

@@ -1,0 +1,653 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Pengolahan Sinyal Electronic Nose pada Delapan Dataset Menggunakan Python, Rust, dan Antarmuka Qt},
+  pdfauthor={Muhammad Mihrojul Huda}
+}
+
+\renewcommand{\abstractname}{Abstrak}
+\renewcommand{\contentsname}{Daftar Isi}
+\renewcommand{\tablename}{Tabel}
+\renewcommand{\figurename}{Gambar}
+\renewcommand{\refname}{Daftar Pustaka}
+
+\definecolor{accent}{RGB}{32,74,135}
+\definecolor{softbg}{RGB}{246,248,250}
+\definecolor{rulegray}{RGB}{200,206,214}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\headheight}{14pt}
+\emergencystretch=3em
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead{}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{softbg},
+  frame=single,
+  rulecolor=\color{rulegray},
+  breaklines=true,
+  columns=fullflexible
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \pagenumbering{gobble}
+  \thispagestyle{empty}
+  \centering
+  \vspace*{0.8cm}
+
+  {\fontsize{14pt}{20pt}\selectfont\bfseries
+    LAPORAN TUGAS\\[0.6em]
+    PENGOLAHAN SINYAL ELECTRONIC NOSE\\[0.2em]
+    PADA DELAPAN DATASET MENGGUNAKAN\\[0.2em]
+    PYTHON, RUST, DAN ANTARMUKA QT\par}
+
+  \vfill
+
+  \includegraphics[width=4.5cm]{figures/logo_its.png}
+
+  \vfill
+
+  {\fontsize{12pt}{17pt}\selectfont\bfseries
+    \underline{Penulis:}\\[0.35em]
+    Muhammad Mihrojul Huda\\[0.15em]
+    NRP. 2042251068\par}
+
+  \vfill
+
+  {\fontsize{12.5pt}{18pt}\selectfont\bfseries
+    PROGRAM STUDI TEKNOLOGI REKAYASA INSTRUMENTASI\\
+    DEPARTEMEN TEKNIK INSTRUMENTASI\\
+    FAKULTAS VOKASI\\
+    INSTITUT TEKNOLOGI SEPULUH NOPEMBER\\
+    SURABAYA\\
+    2026\par}
+
+  \vspace*{0.4cm}
+\end{titlepage}
+
+\newpage
+\pagenumbering{arabic}
+\enlargethispage{1.5\baselineskip}
+
+\vspace*{-0.3cm}
+\begin{abstract}
+\noindent Laporan ini mendokumentasikan perancangan, implementasi, pengujian, pembandingan kinerja, antarmuka grafis interaktif Qt/QML, visualisasi Gnuplot mandiri, serta audit dan analisis menyeluruh atas delapan dataset \textit{electronic nose} (e-nose) publik dalam arsip \texttt{Datasets.zip}. Seluruh inti pengolahan sinyal digital (DSP)---meliputi konvolusi dan filter Savitzky--Golay, transformasi spektral (DFT langsung, FFT radix-2 Cooley--Tukey + Bluestein, Goertzel, periodogram, Welch, STFT), perancangan filter digital (FIR metode jendela termasuk \textit{band-stop}, Butterworth bilinear dengan \textit{prewarping}, \texttt{lfilter} DF-II-T, \texttt{filtfilt} fasa-nol, median, dan Hampel), serta ekstraksi fitur khusus e-nose---diimplementasikan dari definisi matematisnya secara paralel di Python/NumPy (\texttt{enose\_sps.dsp}) dan Rust murni tanpa crate numerik eksternal (\texttt{enose-dsp}), dijembatani melalui ekstensi PyO3 (\texttt{enose\_dsp}), biner CLI (\texttt{enose-cli}), serta aplikasi GUI bersama \textbf{E-Nose Signal Lab} (\texttt{com.its.enose 1.0}). Seluruh 87 kasus uji \texttt{pytest} (NumPy vs SciPy vs Rust + 11 filter pipeline GUI + kontrak Backend QML) dan 8 unit test Rust lulus 100\% dalam toleransi \texttt{rtol=1e-5, atol=1e-8}. Pada benchmark $N=4096$, Rust PyO3 mencapai percepatan \textbf{98,9$\times$} untuk \texttt{lfilter} orde 4, \textbf{94,4$\times$} untuk \texttt{filtfilt} orde 4, \textbf{35,2$\times$} untuk DFT langsung ($N=512$), dan \textbf{4,8$\times$} untuk FFT radix-2 (hingga \textbf{7,3$\times$} pada CLI native), serta mempercepat rantai penuh GUI sebesar \textbf{8,4--15,1$\times$}. Sebanyak 112 rekaman lintas 8 dataset diseragamkan ke format CSV terpadu di \texttt{sample\_data/}. Analisis ketat berbasis audit metadata mengungkap temuan kritis di setiap dataset---termasuk kebocoran temporal pada daging sapi (\textit{leaky} 98,33\% vs \textit{leave-one-cut-out} 75,62\%), ketidaksamaan panjang berkas (60 vs 120 baris) pada pemalsuan daging babi, 34 baris duplikat dan pasangan $(180,2)$ pada campuran NH$_3$/H$_2$ (regresi Ridge LOO $R^2=0{,}9864/0{,}9981$), pergeseran puncak kausal $+14$\,s pada bahan peledak, 47 siklus periodik larik polimer, profil tegangan pemanas 100\% akurat pada modulasi termal OB, 6 berkas saturasi $>1\%$ serta penurunan akurasi lintas-batch dari 99,51\% ke 39,81\% akibat drift pada dataset kalibrasi, hingga tiga anomali skema kolom dan selisih \textit{timestamp} hingga 70,73 jam pada buah/sayur dengan fusi multimodal Gas+NIR mencapai 88,28\% (GroupKFold per objek). Seluruh tabel, 14 figur laporan, 9 grafik Gnuplot, dan PDF laporan ini dapat direproduksi dengan satu perintah via \texttt{scripts/reproduce\_all.py}.
+\end{abstract}
+
+\vspace{-0.25cm}
+{\setlength{\parskip}{2pt}\tableofcontents}
+\newpage
+
+% ===========================================================================
+\section{Pendahuluan dan Arsitektur Perangkat Lunak}
+% ===========================================================================
+Sinyal sensor gas kemoresistif (oksida logam MOS/MOX dan komposit polimer--karbon) dimodelkan sebagai superposisi empat komponen utama:
+\begin{equation}
+  y[n] = (c * h)[n] + d[n] + v[n] + s[n],
+  \label{eq:enose_model}
+\end{equation}
+dengan $c[n]$ profil konsentrasi analit, $h[n]$ respons impuls sensor (lazim didekati sistem orde satu dengan konstanta waktu $\tau$ beberapa hingga puluhan detik), $d[n]$ drift lambat (suhu, kelembapan, penuaan permukaan), $v[n]$ derau lebar pita elektronika/kuantisasi ADC, dan $s[n]$ gangguan impulsif (\textit{spike}/\textit{dropout} komunikasi atau saturasi). Koreksi baseline relatif dirumuskan sebagai
+\begin{equation}
+  y_{\mathrm{rel}}[n] = \frac{y[n] - y_0}{y_0}, \qquad y_0 = \frac{1}{N_b}\sum_{n=0}^{N_b-1} y[n],
+\end{equation}
+yang menghilangkan perbedaan resistansi awal antar kanal sensor.
+
+\subsection{Struktur Proyek dan Antarmuka Berlapis}
+Proyek \texttt{sps-enose} disusun secara modular agar lapisan algoritma inti di Python dan Rust memiliki API identik serta dapat diakses dari skrip analisis maupun baris perintah:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Pustaka Python (\texttt{python/enose\_sps/}):} \texttt{dsp.py} (implementasi DSP murni NumPy tanpa memanggil \texttt{np.convolve}, \texttt{np.fft}, maupun SciPy), \texttt{backend.py} (pembungkus otomatis PyO3 \texttt{enose\_dsp} termasuk \texttt{run\_pipeline} dan fallback \texttt{enose-cli}), \texttt{pipeline.py} (rantai analisis batch \texttt{process\_channel} serta rantai interaktif 11 filter \texttt{pipeline.run}), dan \texttt{loaders.py} (pembaca seragam 8 format asli + format CSV terpadu, otomatis mengabaikan \texttt{\_\_MACOSX} dan \texttt{.\_*}).
+  \item \textbf{Crate Rust Murni (\texttt{rust/enose-dsp/}):} modul \texttt{complex}, \texttt{linalg}, \texttt{conv}, \texttt{spectral}, \texttt{filters}, \texttt{features}, \texttt{pipeline} (\texttt{process\_channel} dan \texttt{pipeline::run}), \texttt{io}, binding PyO3 \texttt{python.rs} (dikompilasi via \texttt{maturin build --release -F python} menjadi wheel \texttt{enose\_dsp-0.1.0-\allowbreak cp311-\allowbreak cp311-\allowbreak win\_amd64.whl}), serta biner CLI \texttt{src/bin/\allowbreak enose-cli.rs} (\texttt{info}, \texttt{features}, \texttt{filter}, \texttt{bench}).
+  \item \textbf{GUI Qt Bersama (\texttt{python/gui/app.py}, \texttt{qml/Main.qml}, \texttt{qml/Plot.qml}):} aplikasi interaktif \textbf{E-Nose Signal Lab} berbasis PySide6 + Qt Quick/QML yang mendaftarkan objek \texttt{Backend} pada modul \texttt{com.its.enose 1.0}, menyediakan pemilih mesin komputasi \texttt{Python (NumPy)} vs \texttt{Rust (PyO3)}, ekspor CSV, serta mode tangkapan layar \textit{headless} (\texttt{QT\_QPA\_\allowbreak PLATFORM=\allowbreak offscreen}).
+  \item \textbf{Data Terpadu, Gnuplot, \& Skrip Reproduksi:} \texttt{scripts/export\_unified.py} mengekspor 112 rekaman CSV terpadu ke \texttt{sample\_data/}; \texttt{scripts/run\_all\_datasets.py} mengolah seluruh 8 dataset; \texttt{scripts/make\_figures.py} menghasilkan 14 figur publikasi (termasuk 2 tangkapan layar GUI); \texttt{scripts/export\_gnuplot\_data.py} bersama \texttt{gnuplot/run\_all.gp} menghasilkan 9 grafik mandiri di \texttt{results/gnuplot\_figures/}; dan \texttt{scripts/reproduce\_all.py} mengeksekusi seluruh rantai hingga kompilasi PDF dan verifikasi otomatis.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig01_eight_datasets_overview.png}
+  \caption{Satu rekaman representatif dari masing-masing delapan dataset e-nose (hingga 6 kanal pertama, diskalakan min--max ke $[0,1]$). Sumbu independen sangat beragam: waktu pembusukan (menit/jam), sampel ADC kasar, indeks tersimpan tanpa $T_s$, transien cepat (detik), tegangan pemanas (V), hingga \textit{timestamp} UTC tak seragam.}
+  \label{fig:overview}
+\end{figure}
+
+% ===========================================================================
+\section{Implementasi DSP, Verifikasi Kesetaraan, dan Benchmark}
+% ===========================================================================
+\subsection{Cakupan Algoritma DSP Wajib}
+Seluruh empat kelompok fungsi dalam spesifikasi diimplementasikan sejajar pada \texttt{enose\_sps.dsp} dan \texttt{enose-dsp}:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Konvolusi (Materi 1):} \texttt{convolve} (\texttt{full}/\texttt{same}/\texttt{valid}), \texttt{moving\_\allowbreak average\_\allowbreak kernel}, \texttt{gaussian\_\allowbreak kernel}, \texttt{savgol\_coeffs} dan \texttt{savgol\_filter} (solusi norma-minimum $A c = y$ via eliminasi Gauss pivot parsial, penanganan tepi polinomial seperti \texttt{mode='interp'}), serta \texttt{xcorr}.
+  \item \textbf{Spektral (Materi 2):} \texttt{dft} langsung $O(N^2)$, \texttt{fft} radix-2 Cooley--Tukey iteratif in-place (plus algoritma Bluestein untuk $N$ bukan pangkat dua), \texttt{ifft}, \texttt{goertzel}, \texttt{window} (\texttt{rect}, \texttt{hann}, \texttt{hamming}, \texttt{blackman}, simetris \& periodik), \texttt{periodogram}, \texttt{welch}, dan \texttt{stft}.
+  \item \textbf{Filter Digital (Materi 3):} \texttt{fir\_design} metode jendela (LP/HP/BP/BS, penskalaan gain passband), \texttt{butter} (prototipe analog $\to$ transformasi frekuensi $\to$ bilinear dengan \textit{prewarping}), \texttt{lfilter} (bentuk langsung II tertransposisi), \texttt{lfilter\_zi} (keadaan tunak step), \texttt{filtfilt} (fasa-nol maju-mundur dengan ekstensi simetris ganjil), \texttt{freqz}, \texttt{median\_filter} (tepi \texttt{nearest}), dan \texttt{hampel} ($2k+1$, ambang $n_\sigma \cdot 1{,}4826 \cdot \mathrm{MAD}$).
+  \item \textbf{Khusus E-Nose:} \texttt{baseline\_correct} (\texttt{none}, \texttt{difference}, \texttt{relative}, \texttt{fractional}, \texttt{ratio}, \texttt{log}) dan \texttt{response\_\allowbreak features} (9 fitur: \texttt{peak}, \texttt{t\_peak}, \texttt{steady\_state}, \texttt{area}, \texttt{max\_slope}, \texttt{min\_slope}, \texttt{rise\_\allowbreak time\_10\_90}, \texttt{energy}, \texttt{spectral\_\allowbreak centroid}).
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig12_filter_design_responses.png}
+  \caption{Respons magnitudo (kiri) dan \textit{group delay} (kanan) empat filter lolos-rendah dengan $f_c = 0{,}05$\,Hz pada $f_s = 1$\,Hz yang dihitung oleh \texttt{freqz}. MA ($M=21$) dan FIR Hamming (41 tap) memiliki fasa linear (\textit{delay} konstan 10 dan 20 sampel), sedangkan Butterworth orde 6 bertransisi paling curam tetapi mengalami distorsi \textit{group delay} kuat di dekat frekuensi potong.}
+  \label{fig:filter_resp}
+\end{figure}
+
+\subsection{Kontrak Pengujian Kesetaraan Numerik}
+Verifikasi silang dijalankan secara otomatis pada \texttt{python/tests/test\_dsp.py} (disimpan pada \texttt{results/pytest.log}) dan \texttt{cargo test --release}:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Unit test Rust (\texttt{cargo test --release}):} 8/8 lulus (\texttt{0 failed}) mencakup eliminasi Gauss, konvolusi, Savitzky--Golay, FFT vs DFT, Goertzel, Butterworth, median, dan parser CSV terpadu.
+  \item \textbf{Suite \texttt{pytest} (\texttt{python/tests/test\_dsp.py}):} \textbf{87/87 lulus (100\%)} dalam $\approx 3{,}0$ detik (log disimpan ke \texttt{results/pytest\_individu.log}) dengan toleransi ketat \texttt{rtol=1e-5, atol=1e-8} antara (a) \texttt{enose\_sps.dsp} vs SciPy/NumPy, (b) Rust PyO3 \texttt{enose\_dsp} vs Python untuk seluruh fungsi inti, (c) rantai lengkap \texttt{pipeline.run} lintas 11 jenis filter dengan dan tanpa fasa-nol di kedua bahasa, serta (d) uji kontrak objek QML \texttt{Backend} (\texttt{com.its.enose 1.0}), ekspor \texttt{saveCsv}, dan biner CLI \texttt{enose-cli}.
+\end{itemize}
+
+\subsection{Benchmark Kinerja Python/NumPy vs Rust}
+Tabel~\ref{tab:bench} dan Gambar~\ref{fig:bench} menyajikan waktu eksekusi rata-rata pada $N=4096$ (dan $N=512$ untuk DFT langsung) yang diukur oleh \texttt{scripts/benchmark.py} dan disimpan pada \texttt{results/benchmark.csv}.
+
+\begin{table}[H]
+  \centering
+  \caption{Perbandingan waktu eksekusi rata-rata Python/NumPy vs Rust (PyO3 dan Native CLI).}
+  \label{tab:bench}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    \textbf{Operasi DSP} & \textbf{$N$} & \textbf{Python ($\mu$s)} & \textbf{Rust PyO3 ($\mu$s)} & \textbf{Rust Nat. ($\mu$s)} & \textbf{Speedup PyO3} & \textbf{Speedup Nat.} \\
+    \midrule
+    Konvolusi MA ($M=101$)     & 4096 &    417,50 &   132,88 &   108,25 &   3,14$\times$ &   3,86$\times$ \\
+    FFT radix-2 Cooley--Tukey  & 4096 &    657,32 &   136,62 &    89,83 &   4,81$\times$ &   7,32$\times$ \\
+    DFT langsung $O(N^2)$      &  512 & 15.103,53 &   429,54 &   399,13 &  35,16$\times$ &  37,84$\times$ \\
+    \texttt{lfilter} Butter. 4 & 4096 &  2.947,14 &    29,81 &    44,32 &  98,87$\times$ &  66,50$\times$ \\
+    \texttt{filtfilt} Butter. 4& 4096 &  5.127,44 &    54,30 &   115,17 &  94,44$\times$ &  44,52$\times$ \\
+    Median ($k=9$)             & 4096 &    212,95 &   355,34 &   451,76 &   0,60$\times$ &   0,47$\times$ \\
+    Hampel ($k=9$)             & 4096 &  2.185,01 & 1.601,34 & 1.516,47 &   1,36$\times$ &   1,44$\times$ \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig02_benchmark_python_vs_rust.png}
+  \caption{Benchmark waktu eksekusi (skala log) dan faktor percepatan Rust PyO3 terhadap Python/NumPy. Percepatan terbesar terjadi pada algoritma rekursif berurutan (\texttt{lfilter}, \texttt{filtfilt}) dan loop berulang (\texttt{dft}, \texttt{fft}).}
+  \label{fig:bench}
+\end{figure}
+
+\textbf{Interpretasi arsitektural:} Rust unggul sangat tajam (\textbf{94,4--98,9$\times$}) pada \texttt{lfilter} dan \texttt{filtfilt} karena rekurensi IIR bergantung pada state sampel sebelumnya sehingga tidak dapat divektorisasi di Python murni. Sebaliknya, pada \texttt{median\_k9} ($0{,}60\times$), implementasi Python menggunakan \texttt{sliding\_window\_view} diikuti \texttt{np.sort} terkompilasi C secara sekaligus pada jendela sangat kecil ($k=9$), sehingga kompetitif terhadap pemanggilan \texttt{select\_nth\_unstable\_by} berulang per jendela di Rust. Temuan ini mengonfirmasi kaidah praktis rekayasa kinerja: Rust memberi manfaat terbesar pada komputasi stateful/iteratif dan pemrosesan \textit{batch} ribuan kanal (seperti 16.341 kanal pada dataset kalibrasi yang tuntas dalam beberapa detik).
+
+% ===========================================================================
+\section{Inventaris dan Aturan Audit Delapan Dataset}
+% ===========================================================================
+Sebelum pemilihan algoritma dilakukan, seluruh berkas dalam \texttt{raw\_data/Datasets.zip} diekstrak ke \texttt{raw\_data/extracted/} dengan menyaring folder \texttt{\_\_MACOSX} dan berkas \texttt{.\_*}. Tabel~\ref{tab:inventory} merangkum struktur dan keputusan audit tiap dataset (disimpan lengkap di \texttt{results/dataset\_inventory.csv}).
+
+\begin{table}[H]
+  \centering
+  \caption{Ringkasan inventaris dan keputusan audit untuk delapan dataset e-nose.}
+  \label{tab:inventory}
+  \scriptsize
+  \begin{tabular}{@{}p{2.6cm}p{1.6cm}p{1.9cm}p{1.1cm}p{2.3cm}p{5.0cm}@{}}
+    \toprule
+    \textbf{Dataset} & \textbf{Rekaman} & \textbf{Kanal} & \textbf{Med. $N$} & \textbf{Sumbu / $T_s$} & \textbf{Aturan Audit Kunci} \\
+    \midrule
+    1. Beef cuts & 12 lembar & 11 MOS (MQ) & 2.220 & $T_s=60$\,s (1/60\,Hz) & Seragam; dilarang gabung lembar untuk FFT; validasi wajib Leave-One-Cut-Out. \\
+    2. Pork adulteration & 420 CSV & 8 MQ (+2 env) & 60 & $T_s=2$\,s (0,5\,Hz) & Kuantisasi ADC kasar (1 count); S010 \& S090 panjang 120 baris (5 kelas lain 60 baris). \\
+    3. NH$_3$/H$_2$ mixture & 35 grup & 10 fitur norm. & 1.501 & Indeks tersimpan & 34 duplikat \& $(180,2)$ dipertahankan utuh; DFT dalam \textit{cycles/sample}; regresi LOO. \\
+    4. Mixed explosives & 420 sampel & 6 MOX (ch0 buang) & 300 & $T_s=1$\,s (1\,Hz) & Kanal 0 suhu dibuang; transien cepat $\to$ wajib \texttt{filtfilt} agar $t_{\mathrm{peak}}$ tidak bergeser. \\
+    5. Polymer array & 1 (47 siklus) & 56 (8 IDA$\times$7) & 3.800 & $T_s=30$\,s (1/30\,Hz) & Aliran 31,67 jam (80 sampel/siklus); turunan SG + \textit{matched filter} + STFT. \\
+    6. Staircase OB & 99 bau & 30 MOS & 15 & Tegangan 2,6--5,4\,V & Bukan deret waktu ($\Delta V=0{,}2$\,V); analisis profil tegangan \& Stratified 9-Fold. \\
+    7. Calibration & 419 TXT & 39 gas (+7 env) & 1.454 & $T_s=1$\,s (1\,Hz) & 6 berkas $>1\%$ saturasi ($-5000$) dikeluarkan; S\&H 11,75\%; drift berat antar-batch. \\
+    8. Fruit/Vegetable & 40 CSV (18.174 brs) & 3 MOS + 6 NIR & Tak seragam & UTC tak seragam & 3 anomali kolom label; dilarang FFT global \& interpolasi lintas objek; fusi per objek. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Hasil Pengolahan dan Analisis Per Dataset}
+% ===========================================================================
+
+% ---------------------------------------------------------------------------
+\subsection{Dataset 1: Pembusukan Daging Sapi (\textit{Beef Cuts})}
+Audit atas 12 lembar workbook~\cite{wijaya2018beef,wijaya2022beef} (\texttt{results/beef\_time\_audit.csv}) memastikan setiap potongan memiliki tepat 2.220 baris dengan selisih \texttt{Minute} identik bernilai 1 menit ($f_s = 1/60$\,Hz, Nyquist $0{,}5$\,cycles/min, span $2.219$\,menit, 0 nilai hilang). Kedua belas lembar \emph{tidak} digabungkan untuk FFT.
+
+\begin{table}[H]
+  \centering
+  \caption{Trade-off penghalusan pada \texttt{1.Inside-Outside} kanal MQ135 (interior valid terpadan, \texttt{results/beef\_filter\_tradeoff.csv}).}
+  \label{tab:beef_trade}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    \textbf{Filter} & \textbf{Jendela} & \textbf{Delay Kausal (mnt)} & \textbf{Interior} & \textbf{Rasio Roughness} & \textbf{RMS Perubahan} & \textbf{Redaman HF (dB)} \\
+    \midrule
+    MA ($M=5$)           &   5 &  2,0 & 2.216 & 0,2656 & 0,1693 &  $-6{,}31$ \\
+    MA ($M=11$)          &  11 &  5,0 & 2.210 & 0,1471 & 0,2005 & $-13{,}98$ \\
+    MA ($M=21$)          &  21 & 10,0 & 2.200 & 0,0921 & 0,2299 & $-20{,}16$ \\
+    MA ($M=51$)          &  51 & 25,0 & 2.170 & 0,0457 & 0,2900 & $-27{,}49$ \\
+    MA ($M=101$)         & 101 & 50,0 & 2.120 & 0,0274 & 0,3395 & $-33{,}62$ \\
+    Gaussian ($\sigma=10$)&  81 & 40,0 & 2.140 & 0,0559 & 0,2422 & $-59{,}02$ \\
+    SavGol ($w=21,p=3$)  &  21 & 10,0 & 2.200 & 0,1517 & 0,1959 & $-12{,}85$ \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+Lintas seluruh 12 potongan daging, filter MA $M=21$ pada MQ135 menghasilkan median rasio \textit{roughness} tepat \textbf{0,0905} (\texttt{results/beef\_cross\_cut\_filter.csv}, Gambar~\ref{fig:beef}). Filter Gaussian ($\sigma=10$) meredam daya frekuensi tinggi ($\ge 0{,}05$\,cycles/min) hingga $-59{,}02$\,dB tanpa \textit{sidelobe} sebesar MA, sedangkan Savitzky--Golay $(21,3)$ mempertahankan kelengkungan transisi pembusukan dengan RMS perubahan terkecil di kelas jendela 21 ($0{,}1959$). Filter simetris (\textit{centered}) tidak dapat disebut \textit{real-time} tanpa menanggung latensi sebesar $(M-1)/2$ menit.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig03_beef_smoothing_psd.png}
+  \caption{Analisis sinyal \textit{Beef cuts}: (kiri) penghalusan MQ135 Tenderloin, (tengah) perubahan PSD pada interior 2.200 sampel yang sama (Hann, linear detrend, $f_s=1$\,sampel/menit), dan (kanan) rasio \textit{roughness} MA $M=21$ lintas 12 potongan (median 0,0905).}
+  \label{fig:beef}
+\end{figure}
+
+\textbf{Ekspos kebocoran informasi temporal:} Pada klasifikasi 4 kelas kualitas (1--4) memakai 11 kanal MQ terhaluskan MA 15 menit (\texttt{results/beef\_classification.csv}), validasi silang 5-lipat acak (\textit{leaky}) menghasilkan akurasi k-NN \textbf{98,33 $\pm$ 0,59\%} (LDA 78,98 $\pm$ 0,98\%). Ketika validasi diperbaiki menjadi \textbf{Leave-One-Cut-Out} (memisahkan unit eksperimen antar potongan daging), akurasi k-NN merosot drastis ke \textbf{64,88 $\pm$ 18,94\%} sementara LDA lebih stabil pada \textbf{75,62 $\pm$ 7,60\%} (regresi TVC Ridge Leave-One-Cut-Out: $R^2=0{,}389$, RMSE $=0{,}736$). Hal ini membuktikan bahwa lipatan acak pada deret waktu sangat bias karena sampel bertetangga berjarak beberapa menit berada di latih dan uji sekaligus.
+
+% ---------------------------------------------------------------------------
+\subsection{Dataset 2: Pemalsuan Daging Babi (\textit{Pork Adulteration})}
+Audit terhadap 420 berkas CSV~\cite{sarno2020pork} (7 kelas \texttt{S000}--\texttt{S100}, 60 ulangan/kelas, \texttt{results/pork\_audit.csv}) menemukan dua karakteristik kritis:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Kuantisasi ADC kasar:} Pada kanal MQ2, sebanyak \textbf{61,5\%--84,7\%} pasangan sampel berurutan bernilai sama persis ($\Delta y = 0$), dengan median langkah tak-nol tepat \textbf{1,0 count} ADC.
+  \item \textbf{Ketidaksamaan panjang berkas antar kelas:} Kelas \texttt{S010} dan \texttt{S090} masing-masing memiliki \textbf{120 baris} per berkas, sedangkan lima kelas lain (\texttt{S000, S025, S050, S075, S100}) hanya memiliki \textbf{60 baris}. Tanpa penyeragaman panjang, fitur integral/luas secara artifisial memisahkan \texttt{S010} dan \texttt{S090} semata-mata karena durasi rekaman dua kali lebih panjang! Selain itu, perlu dicatat ambiguitas konvensi metadata antara artikel jurnal (\% babi) dan deskripsi IEEE DataPort (gram daging sapi).
+\end{enumerate}
+
+\begin{table}[H]
+  \centering
+  \caption{Klasifikasi 7 komposisi \textit{Pork adulteration} (\texttt{results/pork\_classification.csv}).}
+  \label{tab:pork}
+  \small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    \textbf{Varian Pra-pemrosesan \& Validasi} & \textbf{k-NN Akurasi (\%)} & \textbf{k-NN F1} & \textbf{LDA Akurasi (\%)} & \textbf{LDA F1} \\
+    \midrule
+    Mentah penuh (60/120 baris, Strat-5)     & 83,10 $\pm$ 1,58 & 83,00 & 88,10 $\pm$ 1,51 & 87,88 \\
+    SavGol(11,2) penuh (60/120 baris, Strat-5)& 84,05 $\pm$ 1,61 & 84,05 & 87,14 $\pm$ 1,17 & 86,86 \\
+    SavGol(11,2) seragam 60 sampel (Strat-5) & 82,62 $\pm$ 1,78 & 82,57 & \textbf{87,86 $\pm$ 1,39} & \textbf{87,61} \\
+    SavGol(11,2) seragam 60 sampel (RepBlock-5)& 71,56 $\pm$ 6,31 & 68,26 & 81,10 $\pm$ 9,10 & 78,97 \\
+    DFT 12 bin seragam 60 sampel (Strat-5)   & 56,90 $\pm$ 6,00 & 55,37 & 59,05 $\pm$ 2,08 & 57,93 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig04_pork_quantization_pca.png}
+  \caption{\textit{Pork adulteration}: (kiri) tangga kuantisasi MQ2 ($N=60$) beserta perbandingan spektrum jendela rectangular vs Hann, (tengah) PCA fitur mentah penuh, dan (kanan) PCA setelah penyeragaman 60 sampel dan penghalusan Savitzky--Golay $(11,2)$.}
+  \label{fig:pork}
+\end{figure}
+
+Seperti ditunjukkan Tabel~\ref{tab:pork}, fitur DFT (59,05\% LDA) jauh kalah dibanding fitur domain waktu (87,86\% LDA) karena $N=60$ sampel yang datar terkuantisasi memiliki energi AC sangat kecil. Menariknya, pengelompokan lipatan berdasarkan blok nomor ulangan (\texttt{RepBlock-5}) menurunkan akurasi LDA menjadi 81,10\% (k-NN 71,56\%), mengindikasikan adanya sedikit drift/korelasi sekuensial antar ulangan berdekatan.
+
+% ---------------------------------------------------------------------------
+\subsection{Dataset 3: Campuran Gas NH$_3$/H$_2$}
+Audit berkas \texttt{Private Dataset mix NH3H2.csv} (\texttt{results/nh3h2\_audit.csv}) mengonfirmasi tepat \textbf{52.535 baris}, 10 kanal respons ternormalisasi, \textbf{0 sel kosong}, \textbf{34 baris duplikat penuh}, serta 35 kondisi $(\text{Gas A}, \text{Gas B})$ dengan tepat 1.501 baris per kondisi. Tidak ada \textit{timestamp}, tidak ada $T_s$, dan tidak ada satuan konsentrasi eksplisit; seluruh duplikat serta pasangan tercatat \textbf{(180, 2)} dipertahankan verbatim tanpa koreksi otomatis diam-diam. Setiap spektrum DFT ditafsirkan dalam satuan \textit{cycles/stored-sample}.
+
+Karena hanya tersedia satu profil per campuran, masalah dirumuskan sebagai regresi konsentrasi dua keluaran memakai fitur Savitzky--Golay $(21,2)$ $\to$ $\ln(1 + \max|\Delta y|)$, luas ternormalisasi, dan nilai tunak 10\% akhir (30 fitur) dengan \textit{Ridge regression} ($\alpha=0{,}5$) dan validasi \textbf{Leave-One-Out (LOO)} pada 35 campuran (\texttt{results/nh3h2\_regression.csv}, Gambar~\ref{fig:nh3}):
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Gas A (NH$_3$):} $R^2 = \mathbf{0{,}9864}$, RMSE $= \mathbf{11{,}68}$, MAE $= 9{,}62$ (unit sumber).
+  \item \textbf{Gas B (H$_2$):} $R^2 = \mathbf{0{,}9981}$, RMSE $= \mathbf{4{,}42}$, MAE $= 3{,}55$ (unit sumber).
+  \item \textbf{Uji ketahanan derau (+5\% simpangan baku Gaussian):} $R^2$ tetap tinggi pada $0{,}9828$ (NH$_3$) dan $0{,}9972$ (H$_2$). Dengan jumlah sampel hanya 35 titik campuran, generalisasi ke rentang konsentrasi di luar grid tetap memerlukan data uji independen.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig05_nh3h2_audit_regression.png}
+  \caption{Dataset NH$_3$/H$_2$: (kiri) peta 35 pasangan konsentrasi dengan sorotan kondisi $(180,2)$ yang dipertahankan apa adanya, dan (kanan) hasil regresi Ridge Leave-One-Out untuk NH$_3$ dan H$_2$.}
+  \label{fig:nh3}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\subsection{Dataset 4: Bahan Peledak Campuran (\textit{Mixed Explosives})}
+Berkas HDF5 \texttt{sensors\_data\_augmented.h5}~\cite{torrestello2020explosives} memuat 420 sampel (243 \texttt{Explosives}, 177 \texttt{No\_explosives}) berukuran $7 \times 300$ ($f_s = 1$\,Hz); sesuai dokumentasi, kanal 0 (suhu) dibuang sehingga digunakan 6 kanal MOX. Pada sinyal transien cepat ini, pemfilteran kausal Butterworth orde 4 ($f_c=0{,}03$\,Hz) menggeser waktu puncak $t_{\mathrm{peak}}$ kanal MOX4 sebesar median \textbf{$+14{,}0$\,s} lintas 420 sampel, sementara \texttt{filtfilt}~\cite{gustafsson1996filtfilt} menjaga median pergeseran di \textbf{$-1{,}0$\,s} (Gambar~\ref{fig:explosives} kiri).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig06_explosives_phase_early.png}
+  \caption{\textit{Mixed explosives}: (kiri) pergeseran puncak oleh filter kausal Butterworth orde 4 vs \texttt{filtfilt}, (tengah) pengaruh jumlah bin DFT $K$ per kanal pada akurasi CV 5-lipat, dan (kanan) kurva keputusan dini ($T=30$--$300$\,s) dengan dan tanpa kompensasi dinamik orde satu ($\tau=6$\,s).}
+  \label{fig:explosives}
+\end{figure}
+
+Tabel~\ref{tab:explosives} (\texttt{results/explosives\_classification.csv}) menunjukkan bahwa deskriptor frekuensi DFT (hingga \textbf{69,29 $\pm$ 2,31\%} pada LDA 64 bin dan \textbf{68,33 $\pm$ 1,78\%} pada k-NN 8 bin) secara konsisten melampaui fitur domain waktu konvensional (58,57\% SG k-NN; 61,43\% \texttt{filtfilt} k-NN). Pada uji keputusan dini (\texttt{results/explosives\_early\_decision.csv}), kompensasi dinamik invers $y_{\mathrm{comp}} = y + \tau\,\mathrm{d}y/\mathrm{d}t$ ($\tau=6$\,s via turunan SG) memperbaiki akurasi pada jendela menengah $T=60$--$240$\,s (mis. $T=240$\,s naik dari 55,24\% ke 57,38\%), meskipun pada jendela sangat singkat $T=30$\,s amplifikasi derau turunan masih membatasi kinerja (49,05\% vs 53,33\%).
+
+\begin{table}[H]
+  \centering
+  \caption{Ringkasan klasifikasi biner \textit{Mixed explosives} (Stratified 5-Fold CV, 420 sampel).}
+  \label{tab:explosives}
+  \small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    \textbf{Representasi Fitur} & \textbf{k-NN Akurasi (\%)} & \textbf{k-NN F1} & \textbf{LDA Akurasi (\%)} & \textbf{LDA F1} \\
+    \midrule
+    SavGol(15,2) 5 fitur waktu/kanal      & 58,57 $\pm$ 2,18 & 57,24 & 58,33 $\pm$ 4,33 & 53,17 \\
+    Butter-4 \texttt{filtfilt} 5 fitur/kanal & 61,43 $\pm$ 3,88 & 60,05 & 58,33 $\pm$ 3,28 & 53,25 \\
+    DFT 8 bin/kanal                       & \textbf{68,33 $\pm$ 1,78} & \textbf{67,44} & 60,95 $\pm$ 3,72 & 56,96 \\
+    DFT 32 bin/kanal                      & 67,38 $\pm$ 2,21 & 66,44 & 68,10 $\pm$ 1,58 & 65,95 \\
+    DFT 64 bin/kanal                      & 58,10 $\pm$ 4,22 & 57,29 & \textbf{69,29 $\pm$ 2,31} & \textbf{67,44} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\subsection{Dataset 5: Larik Polimer Periodik (\textit{Polymer Vapour Array})}
+Workbook \texttt{Raw Data}~\cite{locatelli2025polymer} memuat satu rekaman kontinu sepanjang 3.800 sampel $\times$ 56 kanal (8 larik IDA $\times$ 7 sensor polimer--karbon, $T_s = 30$\,s, durasi total \textbf{31,67 jam}, 0 nilai hilang), terbagi menjadi \textbf{47 siklus penuh} berdurasi 40 menit (80 sampel: 20 menit paparan + 20 menit pembilasan N$_2$, \texttt{results/polymer\_cycles.csv}). Karena berkas Excel tidak menyertakan kolom label analit/konsentrasi per siklus, audit hanya mengekstrak struktur temporal tanpa mengarang label.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig07_polymer_onset_stft.png}
+  \caption{Larik polimer \texttt{IDA1\_Sensor1}: (atas) sinyal resistansi 31,7 jam dan puncak \textit{matched filter} korelasi silang ternormalisasi (NCC), (tengah) perbandingan turunan beda pusat vs Savitzky--Golay $(9,2,d=1)$ pada 6 jam pertama, dan (bawah) spektrogram STFT (Hann, \texttt{nperseg=128}).}
+  \label{fig:polymer}
+\end{figure}
+
+Turunan Savitzky--Golay $(w=9, p=2, d=1, \Delta t=30\,\text{s})$ menekan simpangan baku derau turunan menjadi \textbf{69,0\%} terhadap turunan beda pusat sambil menajamkan tepi awal paparan. Korelasi silang ternormalisasi (\texttt{xcorr}) memakai templat satu siklus 80 sampel menghasilkan median NCC sebesar \textbf{0,562} tepat pada awal ke-47 siklus, dengan respons relatif puncak $\max|\Delta R/R_0|$ pada \texttt{IDA1\_Sensor1} mencapai \textbf{10,71\%} pada siklus berkonsentrasi tertinggi. Spektrogram STFT memperlihatkan pita fundamental periodisitas siklus pada $1{,}5$\,siklus/jam (periode 40 menit) beserta harmoniknya yang menguat seiring kenaikan konsentrasi.
+
+% ---------------------------------------------------------------------------
+\subsection{Dataset 6: Modulasi Termal Bertingkat (\textit{Staircase Thermal OB})}
+Matriks \texttt{data.xlsx} ($99 \times 450$) dan \texttt{label.xlsx}~\cite{wu2024ob} (11 kelas bau $\times$ 9 ulangan) direkonstruksi menjadi tensor $99 \times 15 \times 30$ sesuai dokumentasi (15 tegangan pemanas $2{,}6$--$5{,}4$\,V dengan langkah $\Delta V = 0{,}2$\,V). Sumbu independen adalah \emph{tegangan pemanas}, bukan waktu. Validasi menggunakan \textbf{Stratified 9-Fold CV} (tepat 1 ulangan per bau pada setiap lipatan uji, \texttt{results/staircase\_classification.csv}).
+
+\begin{table}[H]
+  \centering
+  \caption{Klasifikasi 11 bau pada \textit{Staircase thermal OB} (Stratified 9-Fold CV, 99 sampel).}
+  \label{tab:staircase}
+  \small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    \textbf{Representasi Profil Tegangan} & \textbf{k-NN ($k=3$) (\%)} & \textbf{k-NN F1} & \textbf{LDA (\%)} & \textbf{LDA F1} \\
+    \midrule
+    Profil mentah 450-D ($30 \times 15$)       & 91,92 $\pm$ 5,15 & 89,23 & \textbf{100,00 $\pm$ 0,00} & \textbf{100,00} \\
+    Turunan SG $\mathrm{d}R/\mathrm{d}V$ 450-D & \textbf{98,99 $\pm$ 2,86} & \textbf{98,65} & \textbf{100,00 $\pm$ 0,00} & \textbf{100,00} \\
+    DFT sumbu tegangan 240-D (8 bin/kanal)     & 90,91 $\pm$ 8,57 & 88,05 & 98,99 $\pm$ 2,86 & 98,65 \\
+    Gabungan Mentah + $\mathrm{d}R/\mathrm{d}V$ 900-D & 97,98 $\pm$ 3,78 & 97,31 & \textbf{100,00 $\pm$ 0,00} & \textbf{100,00} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig08_staircase_thermal_ob.png}
+  \caption{Dataset \textit{Staircase thermal OB}: (kiri) respons 6 sensor terhadap tegangan pemanas 2,6--5,4\,V dan sisipan turunan SG $\mathrm{d}R/\mathrm{d}V$, (kanan) akurasi Stratified 9-Fold lintas empat representasi fitur.}
+  \label{fig:staircase}
+\end{figure}
+
+Temuan penting dari Tabel~\ref{tab:staircase}: memperlakukan sapuan tegangan pemanas sebagai sinyal 1-D dan menghitung turunan Savitzky--Golay $\mathrm{d}R/\mathrm{d}V$ ($w=5, p=2$) melonjakkan akurasi k-NN dari 91,92\% menjadi \textbf{98,99 $\pm$ 2,86\%} ($+7{,}07$ poin persen), karena turunan menghilangkan \textit{offset} baseline antar ulangan sambil menonjolkan puncak sensitivitas termal khas tiap senyawa, sedangkan LDA terregularisasi (\textit{shrinkage}) mencapai \textbf{100\%} pada profil mentah maupun turunan.
+
+% ---------------------------------------------------------------------------
+\subsection{Dataset 7: Bahan Kimia Kalibrasi dan Drift Antar-Batch (\textit{Calibration Chemicals})}
+Audit seluruh \textbf{419 berkas} TXT (209 berkas Batch 1 \texttt{jiaozhun} Des 2021--Jan 2022 dan 210 berkas Batch 2 \texttt{jiaozhdf} Apr 2022; 14 bahan kimia $\times$ 3 konsentrasi 30/50/100\,ppm; 39 kanal gas + 7 lingkungan, $f_s = 1$\,Hz; \texttt{results/calibration\_audit.csv}) mengungkap empat hal:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Anomali penamaan berkas:} Satu berkas (\texttt{20211216-ben-50-ppm-4.txt}) mengandung tanda hubung tambahan \texttt{-50-ppm-}, berhasil diparsing secara eksplisit tanpa kehilangan data.
+  \item \textbf{Saturasi panjang vs dropout impulsif:} Tepat \textbf{6 berkas} memiliki fraksi sampel $< -1000$ (saturasi $-5000$) melampaui ambang 1\% (1,27\% hingga 70,21\%) sehingga ditandai \textbf{TIDAK VALID} dan dikeluarkan dari pelatihan/evaluasi (tersisa 413 berkas valid). Sebanyak 372 berkas lainnya memuat dropout impulsif singkat ($\le 1\%$) yang dibersihkan efektif oleh filter Hampel ($k=4, 3\sigma$) + Savitzky--Golay $(15,2)$ (Gambar~\ref{fig:cal_anom} kiri).
+  \item \textbf{Efek \textit{sample-and-hold}:} Rata-rata \textbf{11,75\%} pasangan sampel berurutan bernilai identik ($\approx 14\%$ pada rekaman representatif), menimbulkan \textit{roll-off} spektral di PSD Welch (Gambar~\ref{fig:cal_anom} kanan).
+  \item \textbf{Drift antar-batch yang parah:} Seperti ditunjukkan Tabel~\ref{tab:calib} dan Gambar~\ref{fig:cal_drift}, model LDA yang mencapai \textbf{99,51 $\pm$ 0,98\%} pada validasi internal Batch 1 anjlok drastis ke \textbf{39,81\%} (k-NN 53,40\%) saat diuji pada Batch 2 empat bulan kemudian.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig09_calibration_dropout_sah.png}
+  \caption{Anomali sinyal dataset kalibrasi: (kiri) penghapusan dropout impulsif $-5000$ oleh filter Median dan Hampel dibanding MA yang menyebarkan \textit{spike}, dan (kanan) PSD Welch 300\,s baseline beserta sisipan tangga \textit{sample-and-hold} pada G01.}
+  \label{fig:cal_anom}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig10_calibration_drift_silhouette.png}
+  \caption{Analisis drift antar-batch (413 berkas valid): (kiri) proyeksi PCA Batch 1 Des 2021 ($\circ$) vs Batch 2 Apr 2022 ($\triangle$) untuk 8 bahan kimia, dan (kanan) peringkat koefisien Silhouette antar-batch untuk seluruh 14 bahan kimia (\texttt{results/calibration\_silhouette.csv}).}
+  \label{fig:cal_drift}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Evaluasi klasifikasi 14 bahan kimia, drift lintas-batch, dan uji kompensasi gas acuan (\texttt{results/calibration\_classification.csv}).}
+  \label{tab:calib}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xlrrr@{}}
+    \toprule
+    \textbf{Eksperimen} & \textbf{Model} & \textbf{Akurasi (\%)} & \textbf{Std (\%)} & \textbf{Macro-F1 (\%)} \\
+    \midrule
+    Batch 1 Mentah (5-Fold CV)                              & k-NN & 84,51 & 7,32 & 84,75 \\
+    Batch 1 Mentah (5-Fold CV)                              & LDA  & 98,54 & 1,95 & 98,44 \\
+    Batch 1 Hampel + SavGol (5-Fold CV)                     & k-NN & 85,96 & 6,74 & 86,75 \\
+    Batch 1 Hampel + SavGol (5-Fold CV)                     & LDA  & \textbf{99,51} & \textbf{0,98} & \textbf{99,51} \\
+    \midrule
+    Lintas Batch (Latih B1 $\to$ Uji B2, tanpa koreksi)     & k-NN & 53,40 & ---  & 48,60 \\
+    Lintas Batch (Latih B1 $\to$ Uji B2, tanpa koreksi)     & LDA  & 39,81 & ---  & 36,15 \\
+    Kompensasi geser rata-rata: gas drift terendah (\textit{ethanol}) & LDA & 34,90 & ---  & 30,32 \\
+    Kompensasi geser rata-rata: gas drift tertinggi (\textit{tetrachloroethylene}) & LDA & 24,08 & --- & 19,32 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Peringkat koefisien Silhouette antar-batch mengidentifikasi \textbf{ethanol ($s=0{,}1022$)} dan \textbf{tetrahydrofuran ($s=0{,}1202$)} sebagai gas paling stabil (kandidat gas kalibrasi, sejalan dengan Wu dkk.~\cite{wu2023calibration}), sementara \textbf{tetrachloroethylene ($0{,}5034$)}, \textbf{ethyl acetate ($0{,}4614$)}, dan \textbf{formaldehyde ($0{,}4414$)} paling terdampak drift. Menariknya, kompensasi aditif sederhana berbasis satu gas acuan (\textit{ethanol}: 34,90\%, jauh lebih baik dibanding acuan ber-drift tinggi \textit{tetrachloroethylene}: 24,08\%) tetap belum mampu memulihkan akurasi 13 bahan kimia lain---membuktikan bahwa drift lintas-batch bersifat non-seragam/spesifik-analit dan memerlukan adaptasi domain multireferensi (seperti proyeksi komponen ortogonal atau kalibrasi berkala beberapa gas acuan).
+
+% ---------------------------------------------------------------------------
+\subsection{Dataset 8: Kualitas Buah dan Sayur (\textit{MOS Gas + NIR AS7263})}
+Audit penuh atas ke-40 berkas CSV (10 komoditas $\times$ 4 sensor, total \textbf{18.174 baris}, \texttt{results/\allowbreak fruit\_all40\_audit.csv}) menemukan:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Tiga anomali skema kolom:} \texttt{as7263-nir-mango.csv} menamai kolom kelas \texttt{level} (bukan \texttt{label}), sedangkan \texttt{as7263-nir-strawberry.csv} dan \texttt{mq4-gas-carrot.csv} sama sekali tidak memiliki kolom label (ditandai eksplisit \texttt{MISSING}, tidak direkayasa).
+  \item \textbf{Nama kanal NIR:} Keenam nilai AS7263 diberi nama netral \texttt{NIR\_ch1}--\texttt{NIR\_ch6} karena dokumentasi hanya menyebut 860\,nm tanpa memetakan urutan enam kolom tersebut.
+  \item \textbf{Sampling sangat tidak seragam:} Pada \texttt{mq135-gas-apple.csv} (1.230 baris, 10 objek bercampur), selisih \textit{timestamp} $\Delta t$ memiliki minimum \textbf{33\,s}, median \textbf{68\,s}, dan maksimum \textbf{254.640\,s (70,73 jam)} (Gambar~\ref{fig:fruit} kiri). Oleh karena itu, FFT uniform global \textbf{dilarang keras} dan seluruh pemrosesan dipisahkan ketat per \texttt{object\_id} tanpa interpolasi lintas objek.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig11_fruit_timestamp_fusion.png}
+  \caption{Dataset Buah/Sayur: (kiri) audit selisih \textit{timestamp} $\Delta t$ pada Apple MQ135 (skala \textit{symlog}, maksimum 70,73 jam), dan (kanan) klasifikasi kematangan (\texttt{Unripe}/\texttt{Ripe}/\texttt{Rotten}) dengan \textbf{GroupKFold per objek} membandingkan Gas saja, NIR saja, dan Fusi Gas+NIR.}
+  \label{fig:fruit}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Fusi multimodal Gas MOS + 6 kanal NIR AS7263 (776 sampel terpadan lintas 58 objek, GroupKFold per \texttt{object\_id}, \texttt{results/fruit\_classification.csv}).}
+  \label{tab:fruit}
+  \small
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    \textbf{Modalitas} & \textbf{k-NN Acc} & \textbf{k-NN F1} & \textbf{LDA Acc} & \textbf{LDA F1} & \textbf{RF Acc} & \textbf{RF F1} \\
+    \midrule
+    Gas saja (3 MOS: 6 fitur)      & 79,63 $\pm$ 3,26 & 71,01 & 72,95 $\pm$ 5,41 & 47,95 & 80,41 $\pm$ 3,43 & 71,00 \\
+    NIR saja (6 kanal AS7263)      & 84,80 $\pm$ 2,86 & 79,09 & 75,65 $\pm$ 5,80 & 60,08 & 86,35 $\pm$ 4,01 & 81,26 \\
+    \textbf{Fusi Gas+NIR (12 fitur)} & \textbf{86,73 $\pm$ 1,94} & \textbf{80,96} & \textbf{83,38 $\pm$ 3,46} & \textbf{76,03} & \textbf{88,28 $\pm$ 4,29} & \textbf{84,68} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Dengan mencocokkan setiap pengukuran NIR terhadap rata-rata dan simpangan baku pembacaan gas \emph{objek yang sama} dalam jendela $\pm 30$ menit (776 sampel terpadan di 58 objek), Tabel~\ref{tab:fruit} menunjukkan peningkatan monoton di seluruh tiga klasifier: fusi Gas+NIR meningkatkan akurasi Random Forest ke \textbf{88,28 $\pm$ 4,29\%} (Macro-F1 \textbf{84,68\%}) dibandingkan Gas saja (80,41\%) maupun NIR saja (86,35\%).
+
+% ===========================================================================
+\section{Antarmuka Grafis Qt Bersama (\textit{E-Nose Signal Lab})}
+% ===========================================================================
+Mengacu pada Bab~6 Modul \textit{SPS Lanjut --- Pengolahan Sinyal E-Nose}, proyek ini mengimplementasikan aplikasi interaktif \textbf{E-Nose Signal Lab} yang memisahkan lapisan tampilan deklaratif QML (\texttt{qml/Main.qml} dan \texttt{qml/Plot.qml}) dari lapisan komputasi melalui kontrak objek tunggal \texttt{Backend} pada modul QML \texttt{com.its.enose} versi \texttt{1.0}.
+
+\subsection{Kontrak Modul \texttt{com.its.enose 1.0} dan Arsitektur QML + PySide6/PyO3}
+Pada \texttt{python/gui/app.py}, kelas \texttt{@QmlElement class Backend(QObject)} mendaftarkan seluruh properti dan metode yang disyaratkan Tabel~6.2 Modul beserta perluasan filter \texttt{fir\_bandstop} dan slot ekspor \texttt{saveCsv(path)} (Tabel~\ref{tab:qml_contract}). Seluruh grafik pada panel kanan digambar oleh komponen mandiri \texttt{qml/Plot.qml} di atas \texttt{Canvas} HTML5/JavaScript murni tanpa ketergantungan \texttt{QtCharts}, dilengkapi \texttt{Timer} \textit{debounce} \texttt{80\,ms} agar pergeseran parameter berlangsung mulus.
+
+\begin{table}[H]
+  \centering
+  \caption{Kontrak properti dan metode objek \texttt{Backend} pada modul QML \texttt{com.its.enose 1.0}.}
+  \label{tab:qml_contract}
+  \small
+  \begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Elemen Kontrak} & \textbf{Tipe QML / Qt} & \textbf{Peran pada E-Nose Signal Lab} \\
+    \midrule
+    \texttt{status, fileName, featureText} & \texttt{string} & Baris status bawah, nama CSV aktif, serta tabel monospasi 12 metrik sinyal terfilter. \\
+    \texttt{backendName, engines} & \texttt{string, QStringList} & Identitas mesin aktif dan daftar pilihan \texttt{Python (NumPy)} serta \texttt{Rust (PyO3)}. \\
+    \texttt{channels, fs} & \texttt{QStringList, real} & Daftar nama kanal sensor berkas aktif dan laju pencuplikan $f_s$ dari header metadata. \\
+    \texttt{timeLabel, freqLabel, freqUnit} & \texttt{string} & Label sumbu adaptif (\texttt{Hz} bila $T_s$ diketahui; \texttt{cycles/sample} pada NH$_3$/H$_2$; \texttt{cycles/V} pada Staircase OB). \\
+    \texttt{timeAxis, rawData, filtData} & \texttt{list<real>} & Sumbu independen, sinyal setelah manipulasi baseline, dan sinyal hasil pemfilteran. \\
+    \texttt{specF, specX, specY} & \texttt{list<real>} & Spektrum amplitudo FFT satu sisi (dB, tanpa menggandakan DC/Nyquist) sebelum dan sesudah filter. \\
+    \texttt{respF, respDb} & \texttt{list<real>} & Respons magnitudo $|H(f)|$ dalam dB dari \texttt{freqz} (dikosongkan secara jujur untuk filter non-linear). \\
+    \texttt{openFile(url)} & \texttt{slot -> bool} & Memuat salah satu dari seluruh 112 berkas CSV terpadu lintas 8 dataset di \texttt{sample\_data/}. \\
+    \texttt{process(ch, base, filt, ...)} & \texttt{slot} & Menjalankan \texttt{pipeline.run} (Python) atau \texttt{enose\_dsp.run\_pipeline} (Rust PyO3) secara utuh. \\
+    \texttt{setEngine, initialFile, screenshotPath} & \texttt{slot} & Menukar mesin komputasi secara langsung di tengah sesi dan mendukung otomasi CLI \textit{headless}. \\
+    \texttt{saveCsv(path)} & \texttt{slot -> bool} & Mengekspor sinyal aktif ke berkas CSV empat kolom: \texttt{time\_s,raw,baseline,filtered}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Panel kontrol kiri mencakup tiga tahap pemrosesan: (1) manipulasi baseline (\texttt{none}, \texttt{difference}, \texttt{relative}, \texttt{fractional}) dengan pengatur jumlah sampel awal $N_b$; (2) sebelas pilihan filter (\texttt{none}, \texttt{moving\_\allowbreak average}, \texttt{gaussian}, \texttt{savgol}, \texttt{fir\_\allowbreak lowpass}, \texttt{fir\_\allowbreak highpass}, \texttt{fir\_\allowbreak bandstop}, \texttt{butter\_\allowbreak lowpass}, \texttt{butter\_\allowbreak highpass}, \texttt{median}, \texttt{hampel}) dengan parameter \texttt{Size}, \texttt{Cut-off} (fraksi Nyquist beserta nilai frekuensi ekuivalen), \texttt{Order}, \texttt{Sigma}, dan kotak centang \texttt{Zero phase (filtfilt)}; serta (3) jendela spektrum (\texttt{rect}, \texttt{hann}, \texttt{hamming}, \texttt{blackman}) dan tombol \texttt{Export CSV}.
+
+\subsection{Evaluasi Visual dan Perbandingan Waktu Komputasi GUI Python vs Rust}
+Aplikasi mendukung mode tanpa layar (\texttt{QT\_QPA\_\allowbreak PLATFORM=\allowbreak offscreen} dengan renderer perangkat lunak Qt Quick dan pendaftaran font sistem eksplisit) sehingga tangkapan layar dokumentasi dihasilkan secara otomatis oleh \texttt{scripts/\allowbreak make\_figures.py}. Gambar~\ref{fig:gui_py} menampilkan pemrosesan rekaman bahan peledak \texttt{explosives\_\_\allowbreak exp\_003\_\allowbreak Explosives.csv} (kanal \texttt{MOX1}, $N=300$, $f_s=1$\,Hz) menggunakan mesin \texttt{Python (NumPy)} dengan filter Butterworth IIR lolos-rendah orde~4 ($f_c = 0{,}10 \times f_{\mathrm{Nyq}} = 0{,}0500$\,Hz, fasa-nol \texttt{filtfilt}, jendela \texttt{hann}). Filter meredam fluktuasi frekuensi di atas $0{,}08$\,Hz hingga lantai $-100$\,dB tanpa menggeser waktu puncak ($t_{\mathrm{peak}} = 60$\,s, puncak $68{,}1739$, waktu naik $41$\,s, sentroid spektral $37{,}861$\,bin, rasio varians sinyal-terhadap-residual $24{,}151$\,dB).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.97\textwidth]{figures/fig_gui_python_explosives.png}
+  \caption{Tangkapan layar \textbf{E-Nose Signal Lab} pada mesin \texttt{Python (NumPy)} yang memuat \texttt{explosives\_\_exp\_003\_Explosives.csv} kanal \texttt{MOX1} ($N=300$, Butterworth IIR lolos-rendah orde 4, $f_c = 0{,}10 \times \text{Nyquist} = 0{,}0500$\,Hz, \texttt{filtfilt} aktif, jendela \texttt{hann}).}
+  \label{fig:gui_py}
+\end{figure}
+
+Gambar~\ref{fig:gui_rs} menampilkan konfigurasi filter dan jendela yang sama pada mesin \texttt{Rust (PyO3)} saat memuat rekaman kalibrasi amonia \texttt{calibration\_\_\allowbreak jiaozhun\_\allowbreak 20211210-\allowbreak anqi-50ppm-1.csv} kanal \texttt{G01} ($N=1.457$, $f_s=1$\,Hz). Meskipun jumlah sampel hampir lima kali lebih panjang daripada sinyal bahan peledak ($N_{\mathrm{fft}}=2048$ vs $512$), seluruh rantai komputasi di Rust PyO3 selesai hanya dalam \textbf{0,579\,ms} pada tangkapan layar tersebut (dibandingkan \textbf{2,649\,ms} pada Python untuk $N=300$). Pengukuran median 15 ulangan berurutan pada sinyal yang persis sama mengonfirmasi percepatan konsisten \texttt{enose\_dsp.\allowbreak run\_pipeline}: pada \texttt{explosives} ($N=300$) waktu turun dari $1{,}332$\,ms menjadi $0{,}128$\,ms (\textbf{10,36$\times$}); pada \texttt{calibration} amonia ($N=1.457$) turun dari $3{,}261$\,ms menjadi $0{,}390$\,ms (\textbf{8,36$\times$}); dan pada \texttt{polymer} ($N=3.800$) turun dari $10{,}896$\,ms menjadi $0{,}720$\,ms (\textbf{15,14$\times$}), menjaga latensi interaksi jauh di bawah batas persepsi visual.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.97\textwidth]{figures/fig_gui_rust_calibration.png}
+  \caption{Tangkapan layar \textbf{E-Nose Signal Lab} pada mesin \texttt{Rust (PyO3)} yang memuat rekaman amonia \texttt{calibration\_\_jiaozhun\_20211210-anqi-50ppm-1.csv} kanal \texttt{G01} ($N=1.457$) dengan filter Butterworth orde 4 fasa-nol dan jendela \texttt{hann} yang identik.}
+  \label{fig:gui_rs}
+\end{figure}
+
+% ===========================================================================
+\section{Visualisasi Gnuplot Mandiri, Audit Metodologis, dan Reproduksibilitas}
+% ===========================================================================
+\subsection{Paket Skrip Gnuplot Modular (\texttt{gnuplot/*.gp})}
+Selain figur berbasis Matplotlib untuk laporan dan antarmuka Canvas QML pada GUI, proyek ini menyediakan paket visualisasi Gnuplot 6.0 mandiri berbasis terminal \texttt{pngcairo}. Skrip \texttt{scripts/\allowbreak export\_\allowbreak gnuplot\_\allowbreak data.py} mengekspor 17 berkas data numerik terhitung berformat teks kolom tab dengan header komentar \texttt{\#} ke \texttt{results/\allowbreak gnuplot\_data/}, yang kemudian dirender oleh skrip master \texttt{gnuplot/\allowbreak run\_all.gp} menjadi sembilan grafik resolusi tinggi di \texttt{results/\allowbreak gnuplot\_figures/} (Tabel~\ref{tab:gnuplot_scripts}). Gambar~\ref{fig:gp_showcase} memperlihatkan dua contoh hasil render langsung Gnuplot pada kasus kuantisasi kasar \textit{Pork adulteration} dan bukti pencuplikan tak seragam \textit{Fruit/Vegetable}.
+
+\begin{table}[H]
+  \centering
+  \caption{Daftar skrip Gnuplot modular di direktori \texttt{gnuplot/} dan keluaran grafiknya.}
+  \label{tab:gnuplot_scripts}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Berkas Skrip} & \textbf{Keluaran PNG (\texttt{results/gnuplot\_figures/})} & \textbf{Isi Visualisasi dan Kepatuhan Audit} \\
+    \midrule
+    \texttt{common.gp} & \textit{(konfigurasi bersama)} & Terminal \texttt{pngcairo 1280x700}, encoding UTF-8, grid halus, dan palet warna ilmiah konsisten. \\
+    \texttt{01\_beef\_smoothing.gp} & \texttt{01\_beef\_smoothing.png} & Penghalusan MQ135 Tenderloin (mentah vs MA $M=15, 61$, Gaussian $\sigma=10$) \& spektrum kernel $|H(f)|$. \\
+    \texttt{02\_pork\_dft\_window.gp} & \texttt{02\_pork\_dft\_window.png} & Tangga ADC MQ2 ($N=60$), interpolasi \textit{zero-padding} $N_{\mathrm{fft}}=512$, \& kebocoran Rect vs Hann. \\
+    \texttt{03\_explosives\_phase\_comp.gp} & \texttt{03\_explosives\_phase\_comp.png} & Pergeseran puncak \texttt{lfilter} vs \texttt{filtfilt}, kompensasi orde-1 ($\tau=6$\,s) MOX4, \& kurva keputusan dini. \\
+    \texttt{04\_polymer\_onset\_xcorr.gp} & \texttt{04\_polymer\_onset\_xcorr.png} & Rekaman 31,67 jam \texttt{IDA1\_Sensor1}, turunan SG vs beda pusat (6 jam awal), \& NCC 47 siklus. \\
+    \texttt{05\_staircase\_thermal.gp} & \texttt{05\_staircase\_thermal.png} & Profil respons 6 sensor terhadap sumbu tegangan pemanas $2{,}6$--$5{,}4$\,V (bukan waktu) \& turunan $\mathrm{d}R/\mathrm{d}V$. \\
+    \texttt{06\_calibration\_dropout\_drift.gp} & \texttt{06\_calibration\_dropout\_drift.png} & Penanganan dropout impulsif $-5000$ (MA vs Median vs Hampel) \& peringkat Silhouette 14 bahan kimia. \\
+    \texttt{07\_nh3h2\_regression.gp} & \texttt{07\_nh3h2\_regression.png} & Kurva 6 kanal pada sumbu indeks tersimpan (tanpa satuan waktu direka) \& hasil regresi LOO NH$_3$/H$_2$. \\
+    \texttt{08\_fruit\_irregular\_dt.gp} & \texttt{08\_fruit\_irregular\_dt.png} & Sebaran logaritmik $\Delta t$ Apple MQ135 (33\,s s.d.\ 70,73 jam) \& perbandingan $\Delta t$ lintas 10 komoditas. \\
+    \texttt{09\_benchmark\_py\_rust.gp} & \texttt{09\_benchmark\_py\_rust.png} & Perbandingan waktu eksekusi ($\mu$s, skala log) dan faktor percepatan Rust PyO3 terhadap Python/NumPy. \\
+    \texttt{run\_all.gp} & \textit{(seluruh 9 berkas di atas)} & Skrip master untuk merender ulang seluruh grafik melalui satu perintah \texttt{gnuplot gnuplot/run\_all.gp}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../results/gnuplot_figures/02_pork_dft_window.png}\\[0.5em]
+  \includegraphics[width=0.96\textwidth]{../results/gnuplot_figures/08_fruit_irregular_dt.png}
+  \caption{Contoh grafik hasil render langsung skrip Gnuplot (\texttt{gnuplot/run\_all.gp}): (atas) interpolasi \textit{zero-padding} $N_{\mathrm{fft}}=512$ di atas bin DFT fisik $N=60$ serta perbandingan jendela Rect vs Hann pada \textit{Pork adulteration}; (bawah) sebaran logaritmik selisih \textit{timestamp} $\Delta t$ pada \textit{Fruit/Vegetable} yang membuktikan ketidakabsahan FFT seragam global.}
+  \label{fig:gp_showcase}
+\end{figure}
+
+\subsection{Daftar Periksa Audit Delapan Kesalahan Metodologis (Slide 156)}
+Seluruh persamaan, kode sumber Python/Rust, skrip plot, dan narasi laporan telah diaudit terhadap delapan kesalahan fatal pengolahan sinyal pada Slide~156 materi perkuliahan (Tabel~\ref{tab:audit8}).
+
+\begin{table}[H]
+  \centering
+  \caption{Verifikasi kepatuhan terhadap daftar audit delapan kesalahan metodologis SPS (Slide 156).}
+  \label{tab:audit8}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{@{}c>{\bfseries\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{No.} & \textbf{Kesalahan yang Dicegah} & \textbf{Implementasi dan Bukti Penanganan pada Proyek \texttt{sps-enose}} \\
+    \midrule
+    1 & Menjumlahkan kanal berbeda satuan tanpa model & Pemrosesan DSP dilakukan per kanal; kanal non-gas dipisahkan eksplisit (suhu ch0 pada \textit{explosives} dibuang; suhu/RH pada \textit{pork} dan \textit{calibration} tidak dicampur dengan resistansi gas); penggabungan fitur lintas modalitas (MOS + NIR pada \textit{fruit}) memakai penstandaran z-score di dalam lipatan pelatihan. \\
+    2 & Menyamakan perkalian pointwise dengan \textit{time shifting} & Penjendelaan spektral $x[n]w[n]$ dibedakan tegas dari konvolusi linear $(x*h)[n]=\sum_k h[k]x[n-k]$ serta pergeseran waktu $x[n-n_0]$ pada implementasi \texttt{convolve}, \texttt{window}, dan uji sifat aljabar di \texttt{test\_dsp.py}. \\
+    3 & Menyebut mode \texttt{same} sebagai filter kausal & Konvolusi terpusat \texttt{mode="same"} dan \texttt{filtfilt} dinyatakan eksplisit sebagai operasi non-kausal (\textit{offline}) yang membutuhkan $(M-1)/2$ sampel masa depan (Tabel~\ref{tab:beef_trade}); mode kausal waktu-nyata menggunakan \texttt{lfilter} (\texttt{Zero phase} dimatikan pada GUI). \\
+    4 & Mengabaikan transien \textit{startup} dan efek tepi & Evaluasi penghalusan \textit{beef} dilakukan pada interior \texttt{valid} yang dipadankan; \texttt{filtfilt} menggunakan kondisi awal keadaan tunak \texttt{lfilter\_zi} dan ekstensi simetris ganjil; \texttt{savgol\_filter} memakai pencocokan polinomial tepi (\texttt{mode='interp'}). \\
+    5 & Menulis satuan Hz tanpa $T_s$ yang diketahui & Pada dataset NH$_3$/H$_2$ sumbu independen ditulis sebagai indeks baris tersimpan dan frekuensi dalam \texttt{cycles/sample} (\textit{cycles/stored-sample}); pada \textit{Staircase OB} digunakan tegangan pemanas \texttt{V} (\texttt{cycles/V}); GUI menyesuaikan \texttt{freqUnit} otomatis dari metadata \texttt{axis}. \\
+    6 & Menggandakan DC/Nyquist pada amplitudo satu sisi & Baik \texttt{\_onesided\_psd}, spektrum amplitudo GUI (\texttt{pipeline.run} Python \& Rust), maupun \texttt{export\_gnuplot\_data.py} hanya mengalikan faktor $2$ pada bin interior $1 \le k \le N_{\mathrm{fft}}/2 - 1$ (untuk $N_{\mathrm{fft}}$ genap), sehingga DC ($k=0$) dan Nyquist ($k=N_{\mathrm{fft}}/2$) tidak pernah digandakan. \\
+    7 & Mengklaim \textit{zero padding} menambah resolusi fisik & Pada analisis \textit{Pork} ($N=60 \to N_{\mathrm{fft}}=512$, Gambar~\ref{fig:gp_showcase} atas) dijelaskan tegas bahwa \textit{zero padding} hanya memperhalus interpolasi kurva DTFT, sedangkan resolusi frekuensi fisik tetap ditentukan oleh durasi sinyal $\Delta f = f_s/N = 0{,}00833$\,Hz. \\
+    8 & Menyebut seluruh residual filter sebagai noise terkalibrasi & Metrik \texttt{SNR (raw vs filt) dB} $= 10\log_{10}(\mathrm{Var}(y_{\mathrm{filt}})/\mathrm{Var}(y_{\mathrm{base}}-y_{\mathrm{filt}}))$ pada panel GUI dan studi filter ditafsirkan secara jujur sebagai rasio varians sinyal-terhadap-residual pemfilteran, bukan derau instrumen terkalibrasi, sebab residual turut memuat komponen transien cepat yang teredam filter. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Pelajaran Utama Lintas Delapan Dataset}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Audit metadata selalu mendahului pemilihan algoritma:} Menggabungkan 12 lembar daging sapi untuk FFT, membiarkan panjang 120 baris pada S010/S090 di \textit{pork}, memaksakan FFT uniform pada \textit{fruit}, atau mengabaikan 6 berkas saturasi $-5000$ pada \textit{calibration} akan menghasilkan kesimpulan yang keliru secara fisis maupun statistik.
+  \item \textbf{Desain validasi harus memisahkan unit eksperimen:} Validasi acak membesarkan akurasi \textit{beef} secara semu dari 64,9\% menjadi 98,3\% (k-NN), dan validasi dalam-batch pada \textit{calibration} (99,51\%) menyembunyikan keruntuhan lintas-batch (39,81\%).
+  \item \textbf{Kesesuaian domain fitur menentukan kinerja:} Fitur DFT unggul pada transien \textit{explosives} (+10,7 poin pada LDA), turunan Savitzky--Golay $\mathrm{d}R/\mathrm{d}V$ mendongkrak k-NN pada \textit{staircase OB} (+7,1 poin), dan fusi optik--kimia meningkatkan klasifikasi kematangan buah/sayur (+7,9 poin atas gas saja).
+  \item \textbf{Arsitektur hibrida Python + Rust + QML optimal:} Kontrak tunggal \texttt{com.its.enose 1.0} yang teruji otomatis memungkinkan eksplorasi interaktif pada GUI yang sama sembari memperoleh akselerasi hingga $\approx 99\times$ dari Rust PyO3 pada filter rekursif dan 8--15$\times$ pada pipeline penuh GUI.
+\end{enumerate}
+
+\subsection{Panduan Eksekusi Mandiri dan Reproduksibilitas Satu Perintah}
+Seluruh pengujian, analisis 8 dataset, tangkapan layar GUI, grafik Gnuplot, dan kompilasi PDF dijalankan menggunakan interpreter lingkungan virtual proyek (\texttt{.\textbackslash .venv\textbackslash Scripts\textbackslash python.exe}):
+\begin{lstlisting}
+# 1. Unit test Rust & suite kesetaraan Python-SciPy-Rust (87 uji)
+cd rust\enose-dsp && cargo test --release && cd ..\..
+.\.venv\Scripts\python.exe -m pytest -v python/tests/test_dsp.py
+
+# 2. Peluncuran GUI E-Nose Signal Lab (interaktif maupun tangkapan layar headless)
+.\.venv\Scripts\python.exe python/gui/app.py sample_data/explosives__exp_003_Explosives.csv
+
+# 3. Ekspor data numerik & pembuatan seluruh 9 grafik Gnuplot
+.\.venv\Scripts\python.exe scripts/export_gnuplot_data.py
+gnuplot gnuplot/run_all.gp
+
+# 4. Kompilasi laporan LaTeX -> report/main.pdf
+tools\tectonic\tectonic.exe -X compile report/main.tex
+
+# 5. Reproduksi ujung-ke-ujung dalam satu perintah (termasuk verifikasi otomatis referensi PDF)
+.\.venv\Scripts\python.exe scripts/reproduce_all.py
+\end{lstlisting}
+
+% ===========================================================================
+% Daftar Pustaka
+% ===========================================================================
+\nocite{*}
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{Daftar Pustaka}
+
+\bibitem{marco2012signal}
+S.~Marco dan A.~Gutierrez-Galvez, ``Signal and data processing for machine olfaction and chemical sensing: A review,'' \textit{IEEE Sensors Journal}, vol.~12, no.~11, hlm.~3189--3214, 2012, doi: 10.1109/JSEN.2012.2192920.
+
+\bibitem{wijaya2022beef}
+D.~R. Wijaya, R.~Sarno, E.~Zulaika, dan F.~Afianti, ``Electronic nose homogeneous data sets for beef quality classification and microbial population prediction,'' \textit{BMC Research Notes}, vol.~15, no.~237, 2022, doi: 10.1186/s13104-022-06126-9.
+
+\bibitem{wijaya2018beef}
+D.~R. Wijaya, R.~Sarno, dan E.~Zulaika, ``Electronic nose dataset for beef quality monitoring in uncontrolled ambient conditions,'' \textit{Data in Brief}, vol.~21, hlm.~2414--2420, 2018, doi: 10.1016/j.dib.2018.11.091.
+
+\bibitem{sarno2020pork}
+R.~Sarno, S.~I. Sabilla, D.~R. Wijaya, D.~Sunaryono, dan C.~Fatichah, ``Electronic nose dataset for pork adulteration in beef,'' \textit{Data in Brief}, vol.~32, no.~106139, 2020, doi: 10.1016/j.dib.2020.106139.
+
+\bibitem{torrestello2020explosives}
+J.~Torres-Tello, A.~V. Guaman, dan S.-B. Ko, ``Improving the detection of explosives in a MOX chemical sensors array with LSTM networks,'' \textit{IEEE Sensors Journal}, vol.~20, no.~23, hlm.~14302--14309, 2020, doi: 10.1109/JSEN.2020.3007431.
+
+\bibitem{locatelli2025polymer}
+P.~Locatelli, S.~Ait Fares, D.~Colombo, K.~El-Sankary, dan M.~Freund, ``Multi-task spiking neural network for simultaneous vapor recognition and concentration estimation (dataset),'' \textit{IEEE DataPort}, 2025.
+
+\bibitem{wu2024ob}
+Z.~Wu, J.~A. Covington, F.~Tian, H.~Li, dkk., ``Development and optimization of an artificial olfactory bulb,'' \textit{IEEE Sensors Journal}, vol.~24, hlm.~36342, 2024, doi: 10.1109/JSEN.2024.3468883.
+
+\bibitem{wu2023calibration}
+Z.~Wu, F.~Tian, J.~A. Covington, H.~Li, dan S.~Deng, ``Chemical selection for the calibration of general-purpose electronic noses based on silhouette coefficients,'' \textit{IEEE Transactions on Instrumentation and Measurement}, vol.~72, 2023, doi: 10.1109/TIM.2022.3228283.
+
+\bibitem{savitzky1964smoothing}
+A.~Savitzky dan M.~J.~E. Golay, ``Smoothing and differentiation of data by simplified least squares procedures,'' \textit{Analytical Chemistry}, vol.~36, no.~8, hlm.~1627--1639, 1964, doi: 10.1021/ac60214a047.
+
+\bibitem{gustafsson1996filtfilt}
+F.~Gustafsson, ``Determining the initial states in forward-backward filtering,'' \textit{IEEE Transactions on Signal Processing}, vol.~44, no.~4, hlm.~988--992, 1996, doi: 10.1109/78.492552.
+
+\end{thebibliography}
+
+\end{document}

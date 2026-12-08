@@ -1,0 +1,41 @@
+category,commodity,sensor,label_col,n_rows,n_objects,n_sessions_gap1h,labels,dt_raw_min_s,dt_raw_median_s,dt_raw_max_s,dt_obj_median_s,dt_obj_max_s
+Fruits,Apple,as7263,label,231,10,207,Ripe:206;Rotten:25,41.0,722.0,254935.0,86841.0,259505.0
+Fruits,Apple,mq135,label,1230,10,206,Ripe:1118;Rotten:112,33.0,68.0,254640.0,68.0,1032139.0
+Fruits,Apple,mq4,label,1237,10,206,Ripe:1125;Rotten:112,31.0,68.0,254638.0,68.0,1032138.0
+Fruits,Apple,tgs2602,label,1221,10,206,Ripe:1109;Rotten:112,33.0,67.0,254658.0,67.0,1032141.0
+Fruits,Banana,as7263,label,177,10,98,Ripe:80;Rotten:32;Unripe:65,309.0,417.5,83989.0,70155.0,176891.0
+Fruits,Banana,mq135,label,1068,10,99,Ripe:485;Rotten:201;Unripe:382,13.0,65.0,83665.0,65.0,175607.0
+Fruits,Banana,mq4,label,1078,10,100,Ripe:491;Rotten:203;Unripe:384,14.0,65.0,83664.0,65.0,175607.0
+Fruits,Banana,tgs2602,label,1063,10,99,Ripe:483;Rotten:200;Unripe:380,26.0,65.0,83665.0,65.0,175607.0
+Fruits,Mango,as7263,level,104,10,98,Ripe:28;Rotten:20;Unripe:56,216.0,768.0,104509.0,88981.5,180568.0
+Fruits,Mango,mq135,label,586,10,98,Ripe:145;Rotten:126;Unripe:315,15.0,69.0,104235.0,68.0,180259.0
+Fruits,Mango,mq4,label,595,10,98,Ripe:147;Rotten:128;Unripe:320,9.0,69.0,104238.0,69.0,180256.0
+Fruits,Mango,tgs2602,label,583,10,98,Ripe:142;Rotten:126;Unripe:315,15.0,69.0,104232.0,69.0,180267.0
+Fruits,Orange,as7263,label,225,10,218,Ripe:211;Rotten:14,112.0,995.5,248534.0,88220.0,1225074.0
+Fruits,Orange,mq135,label,1330,10,208,Ripe:1236;Rotten:94,37.0,68.0,169658.0,68.0,1224468.0
+Fruits,Orange,mq4,label,1339,10,208,Ripe:1243;Rotten:96,9.0,68.0,169661.0,68.0,1224468.0
+Fruits,Orange,tgs2602,label,1321,10,208,Ripe:1228;Rotten:93,32.0,68.0,169644.0,68.0,1224470.0
+Fruits,Strawberry,as7263,MISSING,20,10,20,MISSING_LABEL:20,391.0,824.0,89211.0,95543.0,98101.0
+Fruits,Strawberry,mq135,label,131,10,20,Ripe:71;Rotten:60,64.0,65.0,88754.0,65.0,97777.0
+Fruits,Strawberry,mq4,label,132,10,20,Ripe:72;Rotten:60,63.0,65.0,88690.0,65.0,97778.0
+Fruits,Strawberry,tgs2602,label,131,10,20,MISSING_LABEL:1;Ripe:70;Rotten:60,64.0,65.0,88755.0,65.0,97777.0
+Vegetables,Bellpepper,as7263,label,53,2,44,Fresh:19;Intermediate fresh:28;Rotten:6,94.0,740.5,132347.0,81008.0,132860.0
+Vegetables,Bellpepper,mq135,label,221,2,44,Fresh:78;Intermediate fresh:111;Rotten:32,28.0,69.0,132135.0,69.0,132655.0
+Vegetables,Bellpepper,mq4,label,220,2,44,Fresh:78;Intermediate fresh:109;Rotten:33,17.0,69.0,132134.0,69.0,132579.0
+Vegetables,Bellpepper,tgs2602,label,219,2,44,Fresh:78;Intermediate fresh:109;Rotten:32,27.0,69.0,132135.0,70.0,132649.0
+Vegetables,Carrot,as7263,label,96,10,90,Fresh:20;Intermediate fresh:45;Rotten:31,316.0,964.0,88708.0,86235.5,107594.0
+Vegetables,Carrot,mq135,label,596,10,90,Fresh:130;Intermediate fresh:289;Rotten:177,10.0,69.0,88372.0,69.0,107438.0
+Vegetables,Carrot,mq4,MISSING,599,10,90,MISSING_LABEL:599,11.0,69.0,88369.0,69.0,107438.0
+Vegetables,Carrot,tgs2602,label,593,10,90,Fresh:129;Intermediate fresh:287;Rotten:177,9.0,69.0,88372.0,69.0,107438.0
+Vegetables,Cucumber,as7263,label,30,3,20,Fresh:14;Intermediate fresh:14;Rotten:2,201.0,305.0,140671.0,81230.0,142263.0
+Vegetables,Cucumber,mq135,label,123,3,20,Fresh:53;Intermediate fresh:60;Rotten:10,19.0,68.0,140328.0,69.0,142058.0
+Vegetables,Cucumber,mq4,label,124,3,20,Fresh:54;Intermediate fresh:60;Rotten:10,19.0,68.0,140328.0,68.0,142055.0
+Vegetables,Cucumber,tgs2602,label,123,3,20,Fresh:53;Intermediate fresh:60;Rotten:10,19.0,69.0,140327.0,69.0,142058.0
+Vegetables,Potato,as7263,label,57,2,44,Fresh:20;Intermediate Fresh:31;Rotten:6,200.0,737.5,176511.0,82363.0,960079.0
+Vegetables,Potato,mq135,label,251,2,44,Fresh:95;Intermediate fresh:131;Rotten:25,61.0,68.0,176296.0,69.0,959882.0
+Vegetables,Potato,mq4,label,255,2,44,Fresh:98;Intermediate fresh:132;Rotten:25,55.0,69.0,176296.0,69.0,959881.0
+Vegetables,Potato,tgs2602,label,247,2,44,Fresh:93;Intermediate fresh:130;Rotten:24,61.0,68.5,176296.0,69.0,959882.0
+Vegetables,Tomato,as7263,label,40,2,33,Fresh:8;Intermediate fresh:22;Rotten:10,202.0,865.0,121610.0,81664.0,172761.0
+Vegetables,Tomato,mq135,label,175,2,33,Fresh:36;Intermediate fresh:101;Rotten:38,64.0,69.0,121335.0,69.0,172484.0
+Vegetables,Tomato,mq4,label,176,2,33,Fresh:36;Intermediate fresh:102;Rotten:38,64.0,69.0,121322.0,69.0,172485.0
+Vegetables,Tomato,tgs2602,label,174,2,33,Fresh:35;Intermediate fresh:101;Rotten:38,63.0,69.0,121337.0,69.0,172482.0

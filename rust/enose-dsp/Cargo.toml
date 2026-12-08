@@ -1,0 +1,27 @@
+[package]
+name = "enose-dsp"
+version = "0.1.0"
+edition = "2021"
+description = "Pustaka DSP e-nose murni Rust (konvolusi, spektral, filter, fitur) + CLI + binding PyO3"
+license = "MIT"
+
+[lib]
+name = "enose_dsp"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "enose-cli"
+path = "src/bin/enose-cli.rs"
+
+[features]
+default = []
+python = ["dep:pyo3"]
+
+[dependencies]
+# Hanya untuk binding Python; inti DSP tidak memakai crate numerik eksternal.
+pyo3 = { version = "0.25", features = ["extension-module"], optional = true }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
